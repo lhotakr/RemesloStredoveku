@@ -1,0 +1,39 @@
+{
+  "actors": [],
+  "id": "intro_houska_arrive",
+  "interior": "intro_houska_camp_copy",
+  "markers": [
+    {
+      "angle_degrees": 0.0,
+      "id": "CameraStart",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 6.482332706451416,
+      "y": -5.538456916809082,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "marker",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 6.146486282348633,
+      "y": 33.5877571105957,
+      "z": 0.0
+    }
+  ],
+  "props": [
+    {
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "floor_decoration_1",
+      "marker": "CameraStart",
+      "render_mode": "floor",
+      "scale": 1.0,
+      "texture": "",
+      "visible": true,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    }
+  ]
+}

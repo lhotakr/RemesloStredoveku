@@ -1,0 +1,103 @@
+{
+  "profiles": {
+    "scholar_athlete": {
+      "attributes": {
+        "charisma": 42.0,
+        "dexterity": 58.0,
+        "endurance": 82.0,
+        "intelligence": 70.0,
+        "perception": 62.0,
+        "strength": 55.0,
+        "willpower": 60.0
+      },
+      "comfort": {
+        "hygiene_sensitivity": 48.0,
+        "medieval_adaptation": 58.0,
+        "nature_comfort": 60.0,
+        "social_comfort": 42.0,
+        "urban_comfort": 54.0
+      },
+      "condition": {
+        "hygiene": 66.0,
+        "morale": 58.0
+      },
+      "craft": {
+        "clothing_repair": 34.0,
+        "improvisation": 42.0,
+        "rope_work": 28.0,
+        "smithing": 0.0,
+        "tool_repair": 38.0,
+        "woodcraft": 36.0
+      },
+      "knowledge": {
+        "german": 34.0,
+        "history": 78.0,
+        "latin": 48.0,
+        "literacy": 70.0,
+        "medieval_czech": 34.0,
+        "religion_knowledge": 54.0,
+        "symbol_recognition": 66.0
+      },
+      "loadout": {
+        "bedding_warmth": 46.0,
+        "gas_stove": true,
+        "hammock": true,
+        "hygiene_kit": false,
+        "power_bank": true,
+        "quality_cook_pot": false,
+        "ration_heater": false,
+        "rope": false,
+        "simple_cook_pot": true,
+        "simple_knife": true,
+        "smartphone_offline": true,
+        "solar_panel": true,
+        "strong_knife": false,
+        "tarp": true,
+        "tarp_quality": 58.0,
+        "travel_shower": false,
+        "water_containers": 1,
+        "water_filter": true,
+        "wood_stove": false
+      },
+      "mental": {
+        "adaptation": 72.0,
+        "focus": 78.0,
+        "loneliness_tolerance": 68.0,
+        "memory": 70.0,
+        "observation": 76.0,
+        "stress_resistance": 54.0
+      },
+      "physical": {
+        "climbing": 50.0,
+        "load_handling": 62.0,
+        "running": 72.0,
+        "sleep_recovery": 48.0,
+        "stamina_efficiency": 72.0,
+        "swimming": 42.0
+      },
+      "social": {
+        "conversation_initiation": 26.0,
+        "crowd_comfort": 26.0,
+        "empathy": 48.0,
+        "etiquette": 40.0,
+        "negotiation": 40.0,
+        "persuasion": 42.0,
+        "social_protocol": 42.0
+      },
+      "survival": {
+        "cold_resistance": 44.0,
+        "cooking": 46.0,
+        "disease_resistance": 44.0,
+        "fire_making": 48.0,
+        "food_tolerance": 46.0,
+        "foraging": 38.0,
+        "heat_resistance": 46.0,
+        "navigation": 58.0,
+        "shelter_building": 42.0,
+        "tracking": 46.0,
+        "water_purification": 56.0,
+        "wood_processing": 44.0
+      }
+    }
+  }
+}

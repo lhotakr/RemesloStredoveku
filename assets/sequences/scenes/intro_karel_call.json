@@ -1,0 +1,30 @@
+{
+  "actors": [],
+  "background_image": "assets/Interior/IntroMyOffice.png",
+  "canvas": {
+    "height": 720,
+    "width": 1280
+  },
+  "id": "intro_karel_call",
+  "markers": [],
+  "props": [
+    {
+      "font_size": 40,
+      "id": "datum_hovoru",
+      "text": "28. března 2026",
+      "type": "text",
+      "x": 39.65217590332031,
+      "y": 647.2608642578125
+    },
+    {
+      "font_size": 30,
+      "id": "hovor",
+      "text": "Skupinový hovor\nKarel · Patrik · Radek",
+      "type": "text",
+      "width": 470,
+      "x": 741.2608642578125,
+      "y": 70.91304016113281
+    }
+  ],
+  "type": "image_2d"
+}
