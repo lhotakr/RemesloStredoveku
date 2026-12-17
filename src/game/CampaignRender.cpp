@@ -2071,11 +2071,6 @@ void Campaign::renderDebugHud()
         const DayPhase dynamicPhase = getDynamicDayPhase();
         const std::string dynamicPhaseText = dayPhaseToString(dynamicPhase);
 
-        const std::string feastTitle = m_liturgicalCalendar.primaryTitle(now.day, now.month, now.year);
-        const std::string feastId = m_liturgicalCalendar.primaryId(now.day, now.month, now.year);
-        const std::string feastImportance = m_liturgicalCalendar.primaryImportance(now.day, now.month, now.year);
-        const std::vector<std::string> feastTags = m_liturgicalCalendar.tagsForDate(now.day, now.month, now.year);
-
         const float hp01 = m_player.stats.condition.health / 100.0f;
         const float stamina01 = m_player.stats.condition.stamina / 100.0f;
         const float hunger01 = m_player.stats.legacyHunger() / 100.0f;
@@ -2086,43 +2081,50 @@ void Campaign::renderDebugHud()
         const float morale01 = m_player.stats.condition.morale / 100.0f;
         const float medievalFeel01 = m_player.stats.legacyMedievalFeel() / 100.0f;
 
-        const std::string docDate = m_liturgicalCalendar.formatMedievalDate(
-            now.day, now.month, now.year, weekDay,
-            LiturgicalCalendar::Style::Documentary);
-
-        const std::string spokenDate = m_liturgicalCalendar.formatMedievalDate(
-            now.day, now.month, now.year, weekDay,
-            LiturgicalCalendar::Style::Spoken);
-
-        const std::string latinDate = m_liturgicalCalendar.formatMedievalDate(
-            now.day, now.month, now.year, weekDay,
-            LiturgicalCalendar::Style::Latin);
-
-        std::string tagsJoined;
-        for (size_t i = 0; i < feastTags.size(); ++i)
-        {
-            if (i > 0)
-                tagsJoined += ", ";
-            tagsJoined += feastTags[i];
-        }
-
         ImGui::Text("=== CAS ===");
-        ImGui::Text("Civilni datum: %s %s", weekDay.c_str(), m_gameTime.formatDateCz().c_str());
         ImGui::Text("Cas: %s", m_gameTime.formatTime().c_str());
         ImGui::Text("Dynamicka cast dne: %s", dynamicPhaseText.c_str());
-        ImGui::Text("Je nedele: %s", weekDayIndex == 6 ? "ano" : "ne");
+        if (isIntroCompleted())
+        {
+            ImGui::Text("Civilni datum: %s %s", weekDay.c_str(), m_gameTime.formatDateCz().c_str());
+            ImGui::Text("Je nedele: %s", weekDayIndex == 6 ? "ano" : "ne");
 
-        ImGui::Separator();
+            const std::string feastTitle = m_liturgicalCalendar.primaryTitle(now.day, now.month, now.year);
+            const std::string feastId = m_liturgicalCalendar.primaryId(now.day, now.month, now.year);
+            const std::string feastImportance = m_liturgicalCalendar.primaryImportance(now.day, now.month, now.year);
+            const std::vector<std::string> feastTags = m_liturgicalCalendar.tagsForDate(now.day, now.month, now.year);
 
-        ImGui::Text("=== LITURGICKY KALENDAR ===");
-        ImGui::Text("Hlavni svatek: %s", feastTitle.empty() ? "-" : feastTitle.c_str());
-        ImGui::Text("Feast ID: %s", feastId.empty() ? "-" : feastId.c_str());
-        ImGui::Text("Importance: %s", feastImportance.empty() ? "-" : feastImportance.c_str());
-        ImGui::TextWrapped("Tagy: %s", tagsJoined.empty() ? "-" : tagsJoined.c_str());
-        ImGui::Spacing();
-        ImGui::TextWrapped("Dokumentarni: %s", docDate.c_str());
-        ImGui::TextWrapped("Mluvena forma: %s", spokenDate.c_str());
-        ImGui::TextWrapped("Latinsky: %s", latinDate.c_str());
+            const std::string docDate = m_liturgicalCalendar.formatMedievalDate(
+                now.day, now.month, now.year, weekDay,
+                LiturgicalCalendar::Style::Documentary);
+
+            const std::string spokenDate = m_liturgicalCalendar.formatMedievalDate(
+                now.day, now.month, now.year, weekDay,
+                LiturgicalCalendar::Style::Spoken);
+
+            const std::string latinDate = m_liturgicalCalendar.formatMedievalDate(
+                now.day, now.month, now.year, weekDay,
+                LiturgicalCalendar::Style::Latin);
+
+            std::string tagsJoined;
+            for (size_t i = 0; i < feastTags.size(); ++i)
+            {
+                if (i > 0)
+                    tagsJoined += ", ";
+                tagsJoined += feastTags[i];
+            }
+
+            ImGui::Separator();
+            ImGui::Text("=== LITURGICKY KALENDAR ===");
+            ImGui::Text("Hlavni svatek: %s", feastTitle.empty() ? "-" : feastTitle.c_str());
+            ImGui::Text("Feast ID: %s", feastId.empty() ? "-" : feastId.c_str());
+            ImGui::Text("Importance: %s", feastImportance.empty() ? "-" : feastImportance.c_str());
+            ImGui::TextWrapped("Tagy: %s", tagsJoined.empty() ? "-" : tagsJoined.c_str());
+            ImGui::Spacing();
+            ImGui::TextWrapped("Dokumentarni: %s", docDate.c_str());
+            ImGui::TextWrapped("Mluvena forma: %s", spokenDate.c_str());
+            ImGui::TextWrapped("Latinsky: %s", latinDate.c_str());
+        }
 
         ImGui::Separator();
 
@@ -4086,6 +4088,11 @@ void Campaign::render()
     renderSequenceOverlay();
     if (m_sequencePreviewMode)
         return;
+    if (m_newGameIntroActive)
+    {
+        renderConsole();
+        return;
+    }
     if (m_showDebugHud)
         renderDebugHud();
     if (m_questJournalOpen)

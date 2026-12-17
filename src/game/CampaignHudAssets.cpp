@@ -492,7 +492,8 @@ void Campaign::renderHud()
         );
     } 
 
-        // ===== STAROČESKÉ DATUM NAHOŘE UPROSTŘED =====
+        // Staročeské datum vedle ukazatele dne.
+    if (isIntroCompleted())
     {
         ImDrawList* fg = ImGui::GetForegroundDrawList();
 
@@ -526,8 +527,8 @@ void Campaign::renderHud()
         const float boxH = size1.y + size2.y + size3.y + gapY * 2.0f + boxPadY * 2.0f;
 
         const ImVec2 boxMin(
-            ((float)screenW - boxW) * 0.5f,
-            20.0f
+            std::max(8.0f, screenW - rightPad - dayBoxW - boxW - 8.0f),
+            static_cast<float>(topPad)
         );
         const ImVec2 boxMax(
             boxMin.x + boxW,

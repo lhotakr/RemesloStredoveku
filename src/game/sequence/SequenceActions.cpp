@@ -1,4 +1,5 @@
 #include "SequenceActions.h"
+#include "SequenceDefinition.h"
 
 #include <algorithm>
 
@@ -40,6 +41,7 @@ namespace sequence
             {"World", "load_map"},
             {"World", "load_scene"},
             {"Game", "teleport_player"},
+            {"Game", "wait_for_player"},
             {"Game", "enable_player_control"},
             {"Game", "disable_player_control"},
             {"Game", "start_dialog"},
@@ -51,6 +53,21 @@ namespace sequence
             {"Actor", "hide_actor"},
         };
         return kTypes;
+    }
+
+    std::string ActionDisplayName(const ActionDef& action, bool showId)
+    {
+        std::string type = action.type.empty() ? "<missing>" : action.type;
+        const auto label = action.data.find("label");
+        if (label != action.data.end() && label->is_string() && !label->get_ref<const std::string&>().empty())
+        {
+            std::replace(type.begin(), type.end(), '_', ' ');
+            return type + ": " + label->get_ref<const std::string&>();
+        }
+        const auto id = action.data.find("id");
+        if (showId && id != action.data.end() && id->is_string())
+            return type + " " + id->get_ref<const std::string&>();
+        return type;
     }
 
     bool IsKnownActionType(const std::string& type)

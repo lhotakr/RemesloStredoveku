@@ -1,4 +1,5 @@
 #include "game/sequence/SequenceManager.h"
+#include "game/sequence/SequenceActions.h"
 #include "game/sequence/SequenceTimeline.h"
 #include "game/sequence/SequenceAudio.h"
 #include "game/sequence/SequenceMarkers.h"
@@ -36,31 +37,48 @@ nlohmann::json ReadJson(const std::filesystem::path& path)
 struct Context : sequence::ISequenceContext
 {
     std::unordered_set<std::string> flags;
-    std::unordered_map<std::string, sequence::Vec2> actors, markers;
+    std::unordered_map<std::string, sequence::Vec2> actors, markers, mapMarkers;
+    std::vector<std::string> scenes, destinations;
+    std::vector<std::string> subtitles;
     std::vector<std::string> modes;
     std::vector<float> walkPositions;
     std::vector<std::string> audio;
+    float sfxDuration = 0.0f;
+    float sfxVolume = 1.0f;
     std::vector<nlohmann::json> pickups;
     std::vector<float> duckLevels;
     std::unordered_map<std::string, bool> visibility;
     std::string map, text, sceneId;
-    float musicLevel = 1.0f;
+    std::vector<float> musicLevels;
     bool control = true;
+    bool walkHeld = true;
+    bool destinationReached = true;
+    bool dateShown = false;
+    bool completedAfterTitle = false;
+    sequence::Vec2 campRest;
     float fade = 0.0f;
 
     void sequenceLog(const std::string&) override {}
     bool hasStoryFlag(const std::string& flag) const override { return flags.contains(flag); }
-    void setStoryFlag(const std::string& flag) override { flags.insert(flag); }
+    void setStoryFlag(const std::string& flag) override
+    {
+        flags.insert(flag);
+        if (flag == "intro_completed") completedAfterTitle = dateShown;
+    }
     bool loadScene(const std::string& id) override
     {
         const auto scene = ReadJson(Root / "assets/sequences/scenes" / (id + ".json"));
         sceneId = id;
+        scenes.push_back(id);
         actors.clear();
         markers.clear();
         for (const auto& marker : scene.at("markers"))
             markers[marker.at("id")] = {marker.at("x"), marker.at("y")};
         for (const auto& actor : scene.at("actors"))
             actors[actor.at("id")] = markers.at(actor.at("marker"));
+        for (const auto& prop : scene.at("props"))
+            if (auto marker = markers.find(prop.value("marker", "")); marker != markers.end())
+                actors[prop.at("id")] = marker->second;
         if (scene.contains("interior"))
         {
             const auto interior = ReadJson(Root / "data/interiors" / (scene.at("interior").get<std::string>() + ".json"));
@@ -73,13 +91,21 @@ struct Context : sequence::ISequenceContext
     bool resolveMarker(const std::string& id, sequence::Vec2& out) const override
     {
         const auto it = markers.find(id);
-        if (it == markers.end()) return false;
-        out = it->second;
+        if (it != markers.end())
+            out = it->second;
+        else if (const auto marker = mapMarkers.find(id); marker != mapMarkers.end())
+            out = marker->second;
+        else
+            return false;
         return true;
     }
     bool spawnActor(const sequence::ActorSpawnDef& actor) override { actors[actor.actor] = actor.position; return true; }
     void removeActor(const std::string& id) override { actors.erase(id); }
-    void setActorVisible(const std::string& id, bool visible) override { visibility[id] = visible; }
+    void setActorVisible(const std::string& id, bool visible) override
+    {
+        visibility[id] = visible;
+        if (sceneId == "intro_karel_title" && id == "datum" && visible) dateShown = true;
+    }
     bool getActorPosition(const std::string& id, sequence::Vec2& out) const override
     {
         const auto it = actors.find(id);
@@ -91,6 +117,7 @@ struct Context : sequence::ISequenceContext
     {
         actors[id] = pos;
         if (id == "patrik") walkPositions.push_back(pos.x);
+        if (id == "karel" && sceneId == "intro_houska_camp") campRest = pos;
         return true;
     }
     void setActorAnimation(const std::string&, const std::string&) override {}
@@ -100,19 +127,31 @@ struct Context : sequence::ISequenceContext
     void setCameraShake(float, float, float) override {}
     void setFadeAlpha(float alpha) override { fade = alpha; }
     void setFlashAlpha(float) override {}
-    void showSequenceText(const std::string& value, float) override { text = value; }
+    sequence::TextStyle textStyle;
+    void showSequenceText(const std::string& value, float, const sequence::TextStyle& style) override
+    {
+        text = value;
+        textStyle = style;
+        subtitles.push_back(value);
+    }
     void hideSequenceText() override { text.clear(); }
     void playMusic(const std::string& id, int, int) override { audio.push_back(id); }
     void stopMusic(int) override {}
     void playSfx(const std::string& id) override { audio.push_back(id); }
+    void playSfx(const std::string& id, float volume, float durationSeconds) override
+    {
+        playSfx(id);
+        sfxVolume = volume;
+        sfxDuration = durationSeconds;
+    }
     void playVoice(const std::string& id) override { audio.push_back(id); }
-    void setSequenceMusicVolume(float volume, float) override { musicLevel = volume; }
+    void setSequenceMusicVolume(float volume, float) override { musicLevels.push_back(volume); }
     void duckSequenceMusic(float volume, float, float, float) override { duckLevels.push_back(volume); }
     bool pickupSequenceItem(const std::string& item, int count, const std::string& prop, const std::string& flag) override
     {
         Require(actors.contains(prop), "pickup refers to an existing scene or interior object");
         pickups.push_back({{"item", item}, {"count", count}, {"prop", prop}, {"once_flag", flag},
-            {"x", actors.at("patrik").x}, {"y", actors.at("patrik").y}});
+            {"x", actors.at("karel").x}, {"y", actors.at("karel").y}});
         setActorVisible(prop, false);
         return true;
     }
@@ -123,14 +162,22 @@ struct Context : sequence::ISequenceContext
         map = id;
         auto path = Root / "data/maps" / id;
         path.replace_extension(".sequence_markers.json");
-        markers.clear();
+        mapMarkers.clear();
         const auto root = ReadJson(path);
         for (const auto& marker : root.at("markers"))
-            markers[marker.at("id")] = {marker.at("x"), marker.at("y")};
+            mapMarkers[marker.at("id")] = {marker.at("x"), marker.at("y")};
         return true;
     }
     void teleportPlayer(sequence::Vec2 pos) override { actors["player"] = pos; }
     void enablePlayerControl(bool enabled) override { control = enabled; }
+    bool sequenceWalkHeld() const override { return walkHeld; }
+    bool sequenceHasReached(const std::string& marker, float) override
+    {
+        if (!destinationReached) return false;
+        destinations.push_back(marker);
+        teleportPlayer(mapMarkers.at(marker));
+        return true;
+    }
     void startDialog(const std::string&) override {}
     void changeRendererMode(const std::string& mode) override { modes.push_back(mode); }
 };
@@ -167,7 +214,79 @@ void TestPreviewSnapshotAndControls()
     Require(manager.reload() && !manager.isRunning(), "reload releases the running definition safely");
 }
 
-void TestIntroHandoff()
+void TestSequenceTextStyles()
+{
+    const std::string line = "Radek: Tak pánové, platí to? Já můžu vyrazit až odpoledne. A jestli mě zase potáhnete třicet kilometrů, beru si s sebou advokáta.";
+    const auto text = line + "\n" + line;
+    const auto source = nlohmann::json{
+        {"id", "text_styles"}, {"start", "start"}, {"nodes", {{{"id", "start"}, {"actions", {
+            {{"type", "show_text"}, {"text", text}, {"x", 0.75}, {"y", 0.25},
+             {"wrap_width", 0.42}, {"font", "junicode"}, {"font_size", 48}},
+            {{"type", "wait"}, {"duration", 0.1}},
+            {{"type", "show_text"}, {"text", "Original style"}}
+        }}}}}
+    };
+    const auto loaded = sequence::SequenceFromJson(source, "caption test");
+    Require(loaded.ok, "styled multiline caption parses");
+    const auto restored = sequence::SequenceFromJson(sequence::SequenceToJson(loaded.sequence), "saved caption");
+    Require(restored.ok, "styled multiline caption reloads");
+
+    sequence::SequenceManager manager;
+    Context context;
+    Require(manager.startDefinition(restored.sequence, context), "styled multiline caption plays");
+    manager.update(0.0f);
+    Require(context.text == text, "sequence retains the entire multiline Czech caption");
+    const auto style = context.textStyle;
+    Require(style.x == 0.75f && style.y == 0.25f && style.wrapWidth == 0.42f, "caption positioning reaches the renderer");
+    Require(style.font == "junicode" && style.fontSize == 48.0f, "caption font reaches the renderer");
+    for (int frame = 0; frame < 10 && context.subtitles.size() < 2; ++frame) manager.update(0.05f);
+    const sequence::TextStyle defaults;
+    Require(context.text == "Original style" && context.textStyle.font == defaults.font &&
+        context.textStyle.x == defaults.x && context.textStyle.y == defaults.y &&
+        context.textStyle.fontSize == defaults.fontSize, "older captions keep the default style");
+}
+
+void TestSkipCurrentLine()
+{
+    auto script = sequence::SequenceFromJson(nlohmann::json::parse(R"({
+        "id":"dialogue","start":"call","nodes":[{"id":"call","actions":[
+            {"type":"play_voice","id":"first"}, {"type":"show_text","text":"First"},
+            {"type":"wait","duration":8}, {"type":"hide_text"},
+            {"type":"play_voice","id":"second"}, {"type":"show_text","text":"Second"},
+            {"type":"wait","duration":5}, {"type":"hide_text"},
+            {"type":"wait","duration":2},
+            {"type":"parallel","actions":[
+                {"type":"move_actor","actor":"matej","x":10,"duration":3},
+                {"type":"show_text","text":"Walking"}]},
+            {"type":"show_text","text":"Arrived"}, {"type":"wait","duration":3}
+        ]}]})"), "dialogue");
+    Context context;
+    context.actors["matej"] = {0, 0};
+    sequence::SequenceManager manager;
+    Require(script.ok && manager.startDefinition(script.sequence, context), "dialogue starts");
+    manager.update(0);
+    manager.setPaused(true);
+    Require(!manager.skipCurrentLine(), "paused dialogue stays put");
+    manager.setPaused(false);
+    Require(manager.skipCurrentLine() && !manager.skipCurrentLine(), "a skip consumes only the active wait");
+    manager.update(0);
+    Require(context.text == "Second" && context.audio == std::vector<std::string>{"first", "second"} &&
+        manager.status().nodeId == "call" && manager.status().actionElapsed == 0, "next voice and subtitle start together");
+    manager.update(1);
+    Require(context.text == "Second" && manager.skipCurrentLine(), "next line keeps its own duration");
+    manager.update(0);
+    Require(context.text.empty() && manager.skipCurrentLine(), "a silent wait can also be skipped");
+    manager.update(0);
+    Require(context.text == "Walking" && manager.skipCurrentLine(), "an NPC can speak while walking");
+    manager.update(0);
+    Require(context.text == "Arrived" && context.actors.at("matej").x == 10,
+        "skipping an NPC line finishes its accompanying motion");
+    Require(manager.skipCurrentLine(), "last line can be skipped");
+    manager.update(0);
+    Require(manager.status().completed && !manager.skipCurrentLine(), "finished dialogue ignores further skips");
+}
+
+void TestIntroHandoff(bool skipLines)
 {
     auto loaded = sequence::LoadSequenceFromFile((Root / "assets/sequences/intro_houska.json").string());
     Require(loaded.ok, "intro parses");
@@ -175,30 +294,66 @@ void TestIntroHandoff()
     sequence::SequenceManager manager;
     Require(manager.startDefinition(loaded.sequence, context), "intro starts");
     manager.update(0.0f);
-    Require(!context.control && context.sceneId == "Houska_first_view", "intro starts in its opening scene with controls locked");
-    for (int frame = 0; frame < 6000 && manager.isRunning(); ++frame)
+    Require(!context.control && context.sceneId == "intro_karel_call", "intro starts with the group call and movement locked");
+    auto advance = [&]() {
+        if (skipLines) manager.skipCurrentLine();
         manager.update(0.05f);
+    };
+    auto advanceTo = [&](const std::string& node, const std::string& action)
+    {
+        for (int frame = 0; frame < 9500 && manager.isRunning(); ++frame)
+        {
+            const auto status = manager.status();
+            if (status.nodeId == node && status.actionIndex >= 0 &&
+                loaded.sequence.findNode(node)->actions.at(status.actionIndex).type == action)
+                return;
+            advance();
+        }
+        Require(false, "intro reaches the requested interactive action");
+    };
+    context.walkHeld = false;
+    advanceTo("03_camp_search", "move_actor");
+    Require(!manager.skipCurrentLine(), "space cannot skip player-driven walking");
+    const float startX = context.actors.at("karel").x;
+    manager.update(1.0f);
+    Require(context.actors.at("karel").x == startX && context.control, "forest walk waits for movement input");
+    context.walkHeld = true;
+    context.destinationReached = false;
+    advanceTo("06_time_jump", "wait_for_player");
+    Require(!manager.skipCurrentLine(), "space cannot bypass a map destination");
+    manager.update(1.0f);
+    const auto spawn = context.mapMarkers.at("forest_morning_spawn");
+    Require(context.actors.at("player").x == spawn.x && context.control && !context.dateShown &&
+        !context.flags.contains("intro_completed"), "player wakes at the forest marker and controls the exit before the date reveal");
+    context.destinationReached = true;
+    for (int frame = 0; frame < 9500 && manager.isRunning(); ++frame)
+        advance();
     Require(manager.status().completed && !manager.isRunning(), "intro finishes within its expected duration");
-    Require(context.flags.contains("intro_houska_completed"), "intro sets its completion flag");
+    Require(context.flags.contains("intro_completed") && context.completedAfterTitle, "date title precedes the completion flag");
     Require(context.map == "blatce.rvm" && context.modes.back() == "2d", "intro enters the campaign map");
     Require(context.control && context.text.empty() && std::abs(context.fade) < 0.001f, "intro hands over controls with a clear screen");
-    Require(context.musicLevel == 0.55f && context.duckLevels == std::vector<float>(4, 0.3f),
-        "intro lowers the soundtrack and ducks it for all four voice lines");
+    Require(context.musicLevels == std::vector<float>{0.55f, 0.2f, 0.06f}, "intro soundtrack, forest and storm use their authored volumes");
+    Require(context.scenes == std::vector<std::string>{"intro_karel_call", "houska_intro_2d", "Houska_first_view",
+        "intro_houska_camp", "intro_matej_shelter", "intro_karel_title"}, "intro scene order");
+    Require(context.destinations == std::vector<std::string>{"forest_exit", "matej_path_bend", "shelter_handoff"}, "intro has three playable 2D destinations");
+    Require(std::any_of(context.subtitles.begin(), context.subtitles.end(), [](const std::string& s)
+        { return s.find("Karel. Karel Fischer") != std::string::npos; }), "Karel introduces himself to Matej");
     Require(context.pickups.size() == 1 && context.pickups[0]["item"] == "artifact_hoe" &&
         context.pickups[0]["count"] == 1 && context.pickups[0]["once_flag"] == "intro_houska_hoe_picked_up" &&
-        !context.visibility.at("interior_object_3"), "intro requests one story hoe and hides its floor object");
-    const auto spawn = context.markers.at("forest_morning_spawn");
+        context.pickups[0]["prop"] == "floor_decoration_1" && !context.visibility.at("floor_decoration_1"),
+        "intro requests one story hoe and hides its floor object");
+    const auto handoff = context.mapMarkers.at("shelter_handoff");
     const auto player = context.actors.at("player");
-    Require(player.x == spawn.x && player.y == spawn.y, "player wakes at the designated map marker");
+    Require(player.x == handoff.x && player.y == handoff.y, "player starts the campaign near the shelter");
     const auto camp = ReadJson(Root / "assets/sequences/scenes/intro_houska_camp.json");
     for (const auto& marker : camp.at("markers"))
     {
         if (marker.at("id") == "camp_rest")
-            Require(std::abs(context.actors.at("patrik").x - marker.at("x").get<float>()) < 0.001f,
-                "Patrik reaches his resting position after setting up camp");
+            Require(std::abs(context.campRest.x - marker.at("x").get<float>()) < 0.001f,
+                "Karel reaches his resting position after setting up camp");
         if (marker.at("id") == "hoe_inspect")
             Require(context.pickups[0]["x"] == marker.at("x") && context.pickups[0]["y"] == marker.at("y"),
-                "Patrik picks up the hoe while standing at the inspection point");
+                "Karel picks up the hoe while standing at the inspection point");
     }
 }
 
@@ -209,7 +364,7 @@ void TestTimelineEditing()
             {"type":"wait", "start_delay":1, "duration":2},
             {"type":"parallel", "actions":[
                 {"type":"move_actor", "actor":"patrik", "x":10, "duration":4},
-                {"type":"play_voice", "id":"voice.wav", "startDelay":1, "blocking":false},
+                {"type":"play_voice", "id":"voice.wav", "label":"Karel odpovídá", "startDelay":1, "blocking":false},
                 {"type":"wait", "startDelay":10, "duration":10, "blocking":false}
             ]},
             {"type":"show_text", "text":"Hello", "duration":20},
@@ -230,24 +385,39 @@ void TestTimelineEditing()
     Require(roundTrip.ok && roundTrip.sequence.nodes[0].actions[0].startDelay == 0 &&
         roundTrip.sequence.nodes[0].actions[0].duration == 3, "cleared delay and resized duration survive save and reload");
     Require(!saved["nodes"][0]["actions"][0].contains("start_delay"), "obsolete delay alias cannot restore a removed delay");
+    auto voice = roundTrip.sequence.nodes[0].actions[1].children[1];
+    Require(sequence::ActionDisplayName(voice) == "play voice: Karel odpovídá" &&
+        sequence::ActionDisplayName(voice, true) == sequence::ActionDisplayName(voice) &&
+        voice.type == "play_voice" && voice.data["id"] == "voice.wav",
+        "a nested action keeps its editor label without changing its type or audio file");
+    voice.data.erase("label");
+    Require(sequence::ActionDisplayName(voice) == "play_voice" &&
+        sequence::ActionDisplayName(voice, true) == "play_voice voice.wav", "clearing the label restores default names");
 
     sequence::ActionDef audio;
     audio.type = "play_sfx";
-    audio.data = {{"type", "play_sfx"}, {"id", "new.wav"}};
+    audio.data = {{"type", "play_sfx"}, {"id", "new.wav"}, {"volume", 0.4f}};
+    sequence::SetActionDuration(audio, 5.5f);
     const auto path = sequence::InsertTimedAction(node, audio, 4);
     Require(path.size() == 2 && path[0] == 1, "audio inserted during movement joins its parallel group");
     auto* inserted = sequence::FindTimelineAction(node, path);
     Require(inserted && inserted->startDelay == 1 && !inserted->blocking, "inserted audio preserves its start time");
     clips = sequence::BuildTimeline(node);
-    Require(clips.back().start == 7, "adding overlapping audio does not move later actions");
+    Require(clips[5].path == path && clips[5].duration == 5.5f && clips.back().start == 7,
+        "a timed effect spans the timeline without moving later actions");
+    const auto edited = sequence::SequenceFromJson(sequence::SequenceToJson(loaded.sequence), "edited audio");
+    Require(edited.ok, "edited audio reloads");
     Context context;
     context.actors["patrik"] = {0, 0};
     sequence::SequenceManager manager;
-    Require(manager.startDefinition(loaded.sequence, context), "edited timeline starts in runtime");
+    Require(manager.startDefinition(edited.sequence, context), "edited timeline starts in runtime");
     for (int i = 0; i < 420; ++i) manager.update(0.01f);
     Require(std::find(context.audio.begin(), context.audio.end(), "new.wav") != context.audio.end(),
         "inserted audio executes at the chosen time during movement");
     Require(context.actors["patrik"].x > 0 && context.actors["patrik"].x < 10, "audio does not interrupt movement");
+    Require(context.sfxDuration == 5.5f && context.sfxVolume == 0.4f, "runtime forwards the saved effect duration and volume");
+    sequence::SetActionDuration(audio, 0);
+    Require(audio.duration == 0 && audio.data["duration"] == 0, "a timed sound can return to one-shot playback");
 
     sequence::NodeDef simple;
     sequence::ActionDef wait;
@@ -365,12 +535,12 @@ void TestAudioImport()
     fs::create_directories(temp / "project");
     const auto wav = temp / "source/new voice.WAV";
     // A real, short PCM WAV, so the import exercises the decoder as well as copying.
-    {
-        std::ofstream output(wav, std::ios::binary);
+    auto writeWav = [](const fs::path& file, unsigned samples) {
+        std::ofstream output(file, std::ios::binary);
         auto u32 = [&](unsigned value) {
             for (int shift = 0; shift < 32; shift += 8) output.put(static_cast<char>((value >> shift) & 255));
         };
-        const unsigned bytes = 22050 * 2 * 4;
+        const unsigned bytes = samples * 2;
         output << "RIFF"; u32(36 + bytes); output << "WAVEfmt "; u32(16);
         const char format[] = {1,0,1,0}; output.write(format, sizeof(format));
         u32(22050); u32(44100);
@@ -378,7 +548,10 @@ void TestAudioImport()
         output << "data"; u32(bytes);
         const std::vector<char> silence(bytes, 0);
         output.write(silence.data(), silence.size());
-    }
+    };
+    writeWav(wav, 22050 * 4);
+    const auto shortWav = temp / "source/short.wav";
+    writeWav(shortWav, 1102);
     SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
     SDL_setenv("REMESLO_ALLOW_DUMMY_AUDIO", "1", 1);
     AudioManager player;
@@ -417,7 +590,24 @@ void TestAudioImport()
     Require(!Mix_Paused(30), "resume restores sequence audio channels");
     player.stopSfxChannel(30);
     Require(!Mix_Playing(30), "audition can be stopped");
+    Require(player.loadSfx("short", shortWav.string()), "short effect loads");
+    player.playSfx("short", 0, 27, 128, 0.35f);
+    player.playSfx("short", 0, 28, 128, 0.0f);
+    player.playSfx("imported", 0, 29, 128, 0.1f);
+    player.playSfx("imported", 0, 30);
+    SDL_Delay(180);
+    Require(Mix_Playing(27) && !Mix_Playing(28), "only a positive duration repeats a short sample");
+    Require(!Mix_Playing(29) && Mix_Playing(30), "a time limit cuts a long sample without stopping another instance");
+    SDL_Delay(250);
+    Require(!Mix_Playing(27), "a repeated sample stops when its duration expires");
+    player.stopSfxChannel(30);
     Require(player.playMusic((project / localAsset).string(), -1, 0), "imported music starts");
+    player.playSfx("imported", 0, 30);
+    player.playVoice("imported");
+    Require(Mix_Playing(31), "the voice channel starts");
+    player.stopVoice();
+    Require(!Mix_Playing(31) && Mix_Playing(30) && Mix_PlayingMusic(), "skipping speech leaves effects and music playing");
+    player.stopSfxChannel(30);
     player.setMusicVolume(100);
     player.setMusicGain(0.6f);
     player.duckMusic(0.25f, 1.0f, 0.5f, 0.5f);
@@ -525,12 +715,16 @@ int main(int argc, char** argv)
 {
     if (argc == 2 && std::string(argv[1]) == "--audio")
     {
+        TestTimelineEditing();
         TestAudioImport();
         std::cout << "Sequence audio and continuous soundtrack tests passed\n";
         return 0;
     }
     TestPreviewSnapshotAndControls();
-    TestIntroHandoff();
+    TestSequenceTextStyles();
+    TestSkipCurrentLine();
+    TestIntroHandoff(false);
+    TestIntroHandoff(true);
     TestTimelineEditing();
     TestSpatialMarkers();
     TestCameraPoses();

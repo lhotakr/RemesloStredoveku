@@ -476,7 +476,7 @@ bool Campaign::init(SDL_Window* window, SDL_Renderer* renderer)
 
     if (const auto error = validatePatrikAnimations(m_characterManager); !error.empty())
     {
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Patrikovy animace", error.c_str(), m_window);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Animace Karla Fischera", error.c_str(), m_window);
         return false;
     }
     m_player.selectCharacter("patrik", m_characterManager);

@@ -37,7 +37,15 @@ bool Campaign::shouldBlockLetterHotkeys() const
 void Campaign::handleEvent(const SDL_Event& e)
 {
     if (m_newGameIntroActive)
+    {
+        if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_SPACE &&
+            !shouldBlockLetterHotkeys() && m_sequenceManager.skipCurrentLine())
+        {
+            m_audioManager.stopVoice();
+            hideSequenceText();
+        }
         return;
+    }
     // 1) inspect p?es Alt + lev� klik
     if (e.type == SDL_MOUSEBUTTONDOWN &&
         e.button.button == SDL_BUTTON_LEFT &&
@@ -689,7 +697,7 @@ void Campaign::update(float dt)
 {
     updateInteriorAudio(nullptr);
 
-    m_gameTime.setPaused(m_consoleOpen || m_npcDialogOpen);
+    m_gameTime.setPaused(m_consoleOpen || m_npcDialogOpen || m_newGameIntroActive);
 
     const int elapsedGameMinutes = m_gameTime.update(dt);
 
@@ -703,13 +711,28 @@ void Campaign::update(float dt)
 
     if (m_renderMode == GameRenderMode::Cinematic25D)
     {
+        if (m_sequencePlayerControlEnabled && !m_consoleOpen)
+        {
+            sequence::CameraPose pose;
+            if (getCameraPose(pose))
+            {
+                const int turn = (ks[SDL_SCANCODE_RIGHT] != 0) - (ks[SDL_SCANCODE_LEFT] != 0);
+                const int tilt = (ks[SDL_SCANCODE_UP] != 0) - (ks[SDL_SCANCODE_DOWN] != 0);
+                if ((turn || tilt) && m_cinematicScene.status().cameraFollowActor.empty())
+                {
+                    pose.angleDegrees += turn * 85.0f * dt;
+                    pose.pitch = std::clamp(pose.pitch + tilt * 0.8f * dt, -0.45f, 0.45f);
+                    m_cinematicScene.setCameraPose(pose);
+                }
+            }
+        }
         m_player.vx = 0.0f;
         m_player.vy = 0.0f;
         m_player.isSprinting = false;
         return;
     }
 
-    if (m_consoleOpen || m_npcDialogOpen || m_newGameIntroActive || !m_sequencePlayerControlEnabled)
+    if (m_consoleOpen || m_npcDialogOpen || !m_sequencePlayerControlEnabled)
     {
         m_player.vx = 0.0f;
         m_player.vy = 0.0f;
@@ -781,6 +804,13 @@ void Campaign::update(float dt)
         m_player.vx = m_player.vy = 0.0f;
     }
     m_player.isSprinting = running && (m_player.vx != 0.0f || m_player.vy != 0.0f);
+    if (m_newGameIntroActive)
+    {
+        m_player.update(dt, m_characterManager);
+        updateSkyOverlay(dt);
+        updateFogOfWar();
+        return;
+    }
     tryUseMapLinkUnderPlayer();
 
     updateNearbyNpc();

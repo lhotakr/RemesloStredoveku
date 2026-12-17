@@ -177,6 +177,7 @@ bool BuildInteriorEngine::resizeEditorEnvironment(double width, double height)
         transform(sprite.x, sprite.y);
     for (auto& [id, spawn] : m_namedSpawns)
         transform(spawn.x, spawn.y);
+    transform(m_defaultSpawn.x, m_defaultSpawn.y);
     transform(m_posX, m_posY);
     transform(m_lastSafeX, m_lastSafeY);
     rebuildPolygonBoundaryWalls();

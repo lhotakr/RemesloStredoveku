@@ -26,7 +26,7 @@ bool Editor::importSequenceAudio(const std::string& path)
     return true;
 }
 
-void Editor::auditionSequenceAudio(const std::string& path, float volume)
+void Editor::auditionSequenceAudio(const std::string& path, float volume, float durationSeconds)
 {
     stopSequencePreview();
     if (!m_sequenceAudioReady)
@@ -41,7 +41,8 @@ void Editor::auditionSequenceAudio(const std::string& path, float volume)
         m_lastIoStatus = "Zvuk nelze načíst: " + m_sequenceAudioPlayer.lastError();
     else
     {
-        m_sequenceAudioPlayer.playSfx("sequence_audition", 0, 30, static_cast<int>(std::lround(std::clamp(volume, 0.0f, 1.0f) * 128)));
+        m_sequenceAudioPlayer.playSfx("sequence_audition", 0, 30,
+            static_cast<int>(std::lround(std::clamp(volume, 0.0f, 1.0f) * 128)), durationSeconds);
         m_lastIoStatus = "Poslech: " + path;
     }
 }

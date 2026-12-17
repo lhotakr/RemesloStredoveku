@@ -1,6 +1,7 @@
 #include "AudioManager.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include <SDL.h>
 #include <SDL_mixer.h>
@@ -375,7 +376,7 @@ void AudioManager::setSfxVolume(int volume0_128)
     applySfxVolumes();
 }
 
-void AudioManager::playSfx(const std::string& id, int loops, int channel, int volume0_128)
+void AudioManager::playSfx(const std::string& id, int loops, int channel, int volume0_128, float durationSeconds)
 {
     if (!m_initialized)
     {
@@ -391,12 +392,17 @@ void AudioManager::playSfx(const std::string& id, int loops, int channel, int vo
     }
 
     const float gain = volume0_128 < 0 ? 1.0f : std::clamp(volume0_128, 0, 128) / 128.0f;
-    // Keep clip gain on each channel: two instances of one chunk can have different levels.
-    const int playedChannel = Mix_PlayChannel(channel, it->second, loops);
+    // A timed effect repeats until its own channel expires, even when the sample is shorter.
+    const double milliseconds = AudioSeconds(durationSeconds) * 1000.0;
+    const int limit = milliseconds > 0.0
+        ? static_cast<int>(std::clamp(std::round(milliseconds), 1.0, static_cast<double>(std::numeric_limits<int>::max())))
+        : -1;
+    const int playedChannel = Mix_PlayChannelTimed(channel, it->second, limit > 0 ? -1 : loops, limit);
     if (playedChannel == -1)
         SDL_Log("SFX PLAY FAILED: id=%s err=%s", id.c_str(), Mix_GetError());
     else
     {
+        // Keep clip gain on each channel: two instances of one chunk can have different levels.
         m_channelLevels[playedChannel] = {it->second, gain};
         Mix_Volume(playedChannel, static_cast<int>(std::lround(m_sfxVol * m_sfxGain * gain)));
     }

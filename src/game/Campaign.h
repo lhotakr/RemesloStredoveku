@@ -102,14 +102,17 @@ public:
     void loadRuntimeState(const nlohmann::json& state);
     bool startNewGameIntro();
     bool isIntroPlaying() const { return m_newGameIntroActive; }
+    void completeIntro();
+    bool isIntroCompleted() const;
     bool startSequencePreview(const sequence::SequenceDefinition& definition, const std::string& nodeId, const std::string& sceneId,
         float seekTime = -1.0f, const nlohmann::json& sceneDocument = nlohmann::json(),
-        const std::unordered_map<std::string, nlohmann::json>& sceneDocuments = {});
+        const std::unordered_map<std::string, nlohmann::json>& sceneDocuments = {},
+        const sequence::MapMarkerSets& mapMarkers = {});
     void updateSequencePreview(float dt);
     void pauseSequencePreview(bool paused);
     void stepSequencePreview() { m_sequenceManager.stepAction(); }
     sequence::Status sequenceStatus() const { return m_sequenceManager.status(); }
-    const std::string& sequenceText() const { return m_sequenceText; }
+    void renderSequenceText(ImDrawList& draw, ImVec2 position, ImVec2 size) const;
 
 	NpcDefinitionRegistry m_npcDefinitions;
 
@@ -216,13 +219,13 @@ private:
     void setCameraShake(float intensity, float duration, float frequency) override;
     void setFadeAlpha(float alpha) override;
     void setFlashAlpha(float alpha) override;
-    void showSequenceText(const std::string& text, float duration) override;
+    void showSequenceText(const std::string& text, float duration, const sequence::TextStyle& style) override;
     void hideSequenceText() override;
     void playMusic(const std::string& id, int loops, int fadeMs) override;
     void stopMusic(int fadeMs) override;
     void playSfx(const std::string& id) override;
     void playVoice(const std::string& id) override;
-    void playSfx(const std::string& id, float volume) override;
+    void playSfx(const std::string& id, float volume, float durationSeconds = 0.0f) override;
     void playVoice(const std::string& id, float volume) override;
     void setSequenceMusicVolume(float volume, float fadeSeconds) override;
     void setSequenceSfxVolume(float volume) override;
@@ -234,6 +237,8 @@ private:
     bool loadMapForSequence(const std::string& mapIdOrPath, const std::string& spawnId) override;
     void teleportPlayer(sequence::Vec2 pos) override;
     void enablePlayerControl(bool enabled) override;
+    bool sequenceWalkHeld() const override;
+    bool sequenceHasReached(const std::string& marker, float radius) override;
     void startDialog(const std::string& npcOrDialogId) override;
     void changeRendererMode(const std::string& mode) override;
 
@@ -257,6 +262,7 @@ private:
     bool m_newGameIntroActive = false;
     bool m_sequencePreviewMode = false;
     std::unordered_map<std::string, nlohmann::json> m_sequencePreviewSceneDocuments;
+    sequence::MapMarkerSets m_sequencePreviewMapMarkers;
     bool m_sequencePreviewSeeking = false;
     std::string m_sequenceSeekMusic;
     float m_sequenceSeekMusicStart = 0.0f;
@@ -275,6 +281,7 @@ private:
     float m_sequenceFadeAlpha = 0.0f;
     float m_sequenceFlashAlpha = 0.0f;
     std::string m_sequenceText;
+    sequence::TextStyle m_sequenceTextStyle;
     float m_sequenceTextRemaining = 0.0f;
     GameRenderMode m_renderMode = GameRenderMode::Campaign2D;
 
@@ -579,6 +586,7 @@ private:
     };
 
     WeatherDebugOverride m_weatherDebug;
+    WeatherDebugOverride m_weatherBeforeIntro;
 
 	struct QuestDef
 	{

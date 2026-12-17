@@ -4,7 +4,7 @@
       "npc_id": "matej_sedlak",
       "type_id": "farmer",
       "script_id": "matej_intro",
-      "character_id": "Character_2_char_01",
+      "character_id": "matej",
 
       "access_profile": {
         "allows_public_talk": true,

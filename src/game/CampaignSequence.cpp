@@ -1,8 +1,10 @@
 #include "Campaign.h"
 
+#include "ControlSettings.h"
 #include "PathUtils.h"
 #include "Utf8.h"
 #include "game/sequence/SequenceAudio.h"
+#include "ui/SequenceTextOverlay.h"
 
 #include <SDL.h>
 #include <algorithm>
@@ -14,24 +16,6 @@ namespace
     static float Clamp01(float v)
     {
         return std::clamp(v, 0.0f, 1.0f);
-    }
-
-    static std::filesystem::path ResolveSequenceMapPath(const std::string& map)
-    {
-        if (map.empty())
-            return {};
-
-        std::filesystem::path p(map);
-        if (p.is_absolute())
-            return p;
-
-        if (p.has_parent_path())
-            return pathutils::ProjectRoot() / p;
-
-        if (p.extension().empty())
-            p.replace_extension(".rvm");
-
-        return pathutils::MapsDir() / p;
     }
 
     static int HourForNamedTime(const std::string& value, int fallback)
@@ -50,23 +34,35 @@ namespace
 
 bool Campaign::startNewGameIntro()
 {
+    if (m_newGameIntroActive)
+        return false;
+
     m_audioManager.resetSequenceMix();
     if (!m_sequenceManager.start("intro_houska", *this))
         return false;
 
+    m_storyFlags.erase("intro_completed");
+    m_consoleOpen = false;
+    m_weatherBeforeIntro = m_weatherDebug;
+    const GameTime::DateTime startDate;
+    setGameDateTime(startDate.day, startDate.month, startDate.year, startDate.hour, startDate.minute);
     m_newGameIntroActive = true;
     enablePlayerControl(false);
+    setFadeAlpha(1.0f);
     updateSequenceRuntime(0.0f);
     return true;
 }
 
 bool Campaign::startSequencePreview(const sequence::SequenceDefinition& definition, const std::string& nodeId, const std::string& sceneId,
     float seekTime, const nlohmann::json& sceneDocument,
-    const std::unordered_map<std::string, nlohmann::json>& sceneDocuments)
+    const std::unordered_map<std::string, nlohmann::json>& sceneDocuments,
+    const sequence::MapMarkerSets& mapMarkers)
 {
     m_sequencePreviewMode = true;
     m_audioManager.resetSequenceMix();
     m_sequencePreviewSceneDocuments = sceneDocuments;
+    m_sequencePreviewMapMarkers = mapMarkers;
+    if (!mapMarkers.empty()) loadSequenceMarkersForCurrentMap();
     if (sceneDocument.is_object()) m_sequencePreviewSceneDocuments[sceneId] = sceneDocument;
     m_sequencePreviewSeeking = seekTime >= 0.0f;
     m_sequenceSeekMusic.clear();
@@ -125,6 +121,9 @@ void Campaign::updateSequenceRuntime(float dt)
 
     for (auto& [id, actor] : m_sequenceActors)
         actor.animTime += std::max(0.0f, dt);
+    for (auto& npc : m_npcManager.npcs())
+        if (!npc.sequenceAnimation.empty())
+            npc.animTime += std::max(0.0f, dt);
 
     m_audioManager.update(dt);
     const bool wasRunning = m_sequenceManager.isRunning();
@@ -146,6 +145,8 @@ void Campaign::updateSequenceRuntime(float dt)
         m_sequenceCameraActor.clear();
         m_sequenceFadeAlpha = 0.0f;
         m_sequenceFlashAlpha = 0.0f;
+        m_weatherDebug = m_weatherBeforeIntro;
+        updateWeather();
         hideSequenceText();
         clearSequenceActors();
     }
@@ -223,6 +224,23 @@ void Campaign::renderSequenceOverlay()
     SDL_GetRendererOutputSize(m_renderer, &screenW, &screenH);
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
+    if (screenW > 0 && screenH > 0 && m_renderMode == GameRenderMode::Cinematic25D &&
+        !m_cinematicScene.isImageScene() && m_runtimeWeather.isRaining && (m_newGameIntroActive || m_sequencePreviewMode))
+    {
+        const float intensity = Clamp01(m_runtimeWeather.rainIntensity);
+        SDL_SetRenderDrawColor(m_renderer, 17, 23, 40, static_cast<Uint8>(92 * intensity));
+        SDL_RenderFillRect(m_renderer, nullptr);
+        SDL_SetRenderDrawColor(m_renderer, 171, 192, 210, static_cast<Uint8>(136 * intensity));
+        const auto ticks = SDL_GetTicks();
+        const int drops = static_cast<int>(intensity * std::clamp(screenW / 5, 80, 400));
+        for (int i = 0; i < drops; ++i)
+        {
+            const int x = static_cast<int>((i * 173u + ticks / 7) % screenW);
+            const int y = static_cast<int>((i * 241u + ticks / (2 + i % 3)) % screenH);
+            SDL_RenderDrawLine(m_renderer, x, y, x - 7, y + 12 + i % 9);
+        }
+    }
+
     if (m_sequenceFadeAlpha > 0.001f)
     {
         SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, (Uint8)std::lround(255.0f * Clamp01(m_sequenceFadeAlpha)));
@@ -239,17 +257,31 @@ void Campaign::renderSequenceOverlay()
 
     if (!m_sequencePreviewMode && !m_sequenceText.empty())
     {
-        ImDrawList* fg = ImGui::GetForegroundDrawList();
-        const ImVec2 textSize = ImGui::CalcTextSize(m_sequenceText.c_str());
-        const float x = (screenW - textSize.x) * 0.5f;
-        const float y = screenH * 0.16f;
-        fg->AddText(ImVec2(x + 1.0f, y + 1.0f), IM_COL32(0, 0, 0, 220), m_sequenceText.c_str());
-        fg->AddText(ImVec2(x, y), IM_COL32(245, 238, 220, 255), m_sequenceText.c_str());
+        const auto* viewport = ImGui::GetMainViewport();
+        renderSequenceText(*ImGui::GetForegroundDrawList(), viewport->Pos, viewport->Size);
     }
+}
+
+void Campaign::renderSequenceText(ImDrawList& draw, ImVec2 position, ImVec2 size) const
+{
+    if (m_renderMode == GameRenderMode::Cinematic25D && m_cinematicScene.isImageScene())
+    {
+        const auto image = m_cinematicScene.imageViewport(size.x, size.y);
+        position.x += image.x;
+        position.y += image.y;
+        size = {image.w, image.h};
+    }
+    sequenceui::DrawSequenceText(draw, position, size, m_sequenceText, m_sequenceTextStyle);
 }
 
 void Campaign::loadSequenceMarkersForCurrentMap()
 {
+    if (auto found = m_sequencePreviewMapMarkers.find(m_currentMapPath);
+        m_sequencePreviewMode && found != m_sequencePreviewMapMarkers.end())
+    {
+        m_sequenceMarkers = found->second;
+        return;
+    }
     std::string err;
     if (!sequence::LoadMarkersForMap(m_currentMapPath, m_sequenceMarkers, &err))
         consoleLog("Sequence markers: " + err);
@@ -259,6 +291,8 @@ void Campaign::clearSequenceActors()
 {
     m_sequenceActors.clear();
     m_sequenceActorAliases.clear();
+    for (auto& npc : m_npcManager.npcs())
+        npc.sequenceAnimation.clear();
 }
 
 void Campaign::sequenceLog(const std::string& message)
@@ -490,6 +524,14 @@ void Campaign::setActorAnimation(const std::string& actorId, const std::string& 
             if (!m_player.playAnimation(animationId, m_characterManager))
                 sequenceLog("Unknown player animation: " + animationId);
         }
+        else if (alias != m_sequenceActorAliases.end() && alias->second.starts_with("npc:"))
+        {
+            if (auto* npc = m_npcManager.findNpcById(alias->second.substr(4)))
+            {
+                npc->sequenceAnimation = animationId;
+                npc->animTime = 0.0f;
+            }
+        }
     }
 }
 
@@ -601,9 +643,10 @@ void Campaign::setFlashAlpha(float alpha)
     m_sequenceFlashAlpha = Clamp01(alpha);
 }
 
-void Campaign::showSequenceText(const std::string& text, float duration)
+void Campaign::showSequenceText(const std::string& text, float duration, const sequence::TextStyle& style)
 {
     m_sequenceText = text;
+    m_sequenceTextStyle = style;
     m_sequenceTextRemaining = duration > 0.0f ? duration : 999999.0f;
 }
 
@@ -644,7 +687,7 @@ void Campaign::playSfx(const std::string& id)
     playSfx(id, 1.0f);
 }
 
-void Campaign::playSfx(const std::string& id, float volume)
+void Campaign::playSfx(const std::string& id, float volume, float durationSeconds)
 {
     if (m_sequencePreviewSeeking) return;
     if (!id.empty())
@@ -652,7 +695,7 @@ void Campaign::playSfx(const std::string& id, float volume)
         const auto path = sequence::ResolveAudioPath(id, pathutils::ProjectRoot());
         if (!m_audioManager.hasSfx(id) && std::filesystem::is_regular_file(path))
             m_audioManager.loadSfx(id, path.string());
-        m_audioManager.playSfx(id, 0, -1, static_cast<int>(std::lround(Clamp01(volume) * 128)));
+        m_audioManager.playSfx(id, 0, -1, static_cast<int>(std::lround(Clamp01(volume) * 128)), durationSeconds);
     }
 }
 
@@ -757,7 +800,7 @@ void Campaign::setWeather(const nlohmann::json& data)
 
 bool Campaign::loadMapForSequence(const std::string& mapIdOrPath, const std::string& spawnId)
 {
-    const auto path = ResolveSequenceMapPath(mapIdOrPath);
+    const auto path = sequence::ResolveMapPath(mapIdOrPath);
     if (path.empty())
         return false;
     const bool ok = loadMap(path.string(), spawnId);
@@ -780,6 +823,25 @@ void Campaign::enablePlayerControl(bool enabled)
         m_player.vx = 0.0f;
         m_player.vy = 0.0f;
     }
+}
+
+bool Campaign::sequenceWalkHeld() const
+{
+    if (m_sequencePreviewMode) return true;
+    const Uint8* keys = SDL_GetKeyboardState(nullptr);
+    return m_sequencePlayerControlEnabled && !m_consoleOpen && keys[gamecontrols::Get().moveForward] != 0;
+}
+
+bool Campaign::sequenceHasReached(const std::string& marker, float radius)
+{
+    sequence::Vec2 target;
+    if (!resolveMarker(marker, target))
+    {
+        sequenceLog("Unknown player destination: " + marker);
+        return true;
+    }
+    if (m_sequencePreviewMode) teleportPlayer(target);
+    return std::hypot(m_player.x - target.x, m_player.y - target.y) <= radius;
 }
 
 void Campaign::startDialog(const std::string& npcOrDialogId)

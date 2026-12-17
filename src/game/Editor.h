@@ -204,6 +204,7 @@ struct EditorUndoState
     std::vector<EditorForageSpawn> forageSpawns;
     std::vector<sequence::SequenceDefinition> sequences;
     std::vector<sequence::SequenceMarker> sequenceMarkers;
+    sequence::MapMarkerSets sequenceMapDrafts;
     std::vector<sequence::SequenceMarker> sequenceSceneMarkers;
     std::unordered_map<std::string, ImVec2> sequenceGraphLayout;
     nlohmann::json sequenceSceneDocument;
@@ -609,6 +610,7 @@ private:
         Node,
         Action,
         Marker,
+        MapMarker,
         Actor,
         Prop,
         Scene
@@ -637,6 +639,13 @@ private:
     std::vector<sequence::SequenceDefinition> m_sequences;
     std::vector<std::string> m_sequencePaths;
     std::vector<sequence::SequenceMarker> m_sequenceMarkers;
+    sequence::MapMarkerSets m_sequenceMapDrafts, m_sequenceSavedMapMarkers;
+    TileMap m_sequenceMap{1, 1, 32};
+    std::string m_sequenceMapPath;
+    bool m_sequenceMapView = false, m_sequenceMapFit = false;
+    ImVec2 m_sequenceMapCenter{};
+    float m_sequenceMapZoom = 1.0f;
+    int m_sequenceMapSelection = -1;
     std::vector<sequence::SequenceMarker> m_sequenceSceneMarkers;
     nlohmann::json m_sequenceSceneDocument;
     std::unordered_map<std::string, nlohmann::json> m_sequenceSceneDrafts;
@@ -743,8 +752,18 @@ private:
     bool saveSequenceAt(int index);
     bool loadSequenceMarkersForMap(const std::string& mapPath);
     bool saveSequenceMarkersForMap(const std::string& mapPath);
+    bool openSequenceMap(const std::string& map = {});
+    bool saveSequenceWorkspace();
+    void renderSequenceMapTools();
+    void renderSequenceMapBrowser();
+    void renderSequenceMapTerrain(ImVec2 size);
+    void renderSequenceMapViewport(ImVec2 pos, ImVec2 size);
+    void selectSequenceMapMarker(int index, bool center);
+    bool handleSequencePointInput(ImVec2 origin, float zoom, ImVec2 extent);
     void renderSequenceValidation(const sequence::SequenceDefinition& seq) const;
     void renderSequenceActionEditor(sequence::ActionDef& action, int actionIndex);
+    sequence::ActionDef* selectedSequenceAction(sequence::NodeDef& node);
+    void renderSelectedSequenceText(ImDrawList& draw, ImVec2 position, ImVec2 size);
     void renderSequenceEditorWorkspace();
     void renderSequenceEditorToolbar();
     void renderSequenceBrowser();
@@ -784,7 +803,7 @@ private:
     void insertSequenceMotion(sequence::ActionDef action);
     void renderSequenceAudioLibrary();
     bool importSequenceAudio(const std::string& path);
-    void auditionSequenceAudio(const std::string& path, float volume = 1.0f);
+    void auditionSequenceAudio(const std::string& path, float volume = 1.0f, float durationSeconds = 0.0f);
     void renderSequenceAudioAction(sequence::ActionDef& action);
     void insertSequenceAudio(const std::string& path, const std::string& type);
     void seekSequencePreview(float time);

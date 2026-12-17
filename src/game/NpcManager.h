@@ -100,6 +100,7 @@ struct NpcInstance
     float animTime = 0.0f;
     float idleTimer = 0.0f;
     std::string currentAnim;
+    std::string sequenceAnimation;
     bool canMove = true, canTalk = true;
     float moveSpeed = 30.0f;
     // Map overrides stay separate from defaults inherited from the definition/type.

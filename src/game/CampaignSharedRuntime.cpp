@@ -449,6 +449,7 @@ void LoadPlayer(const json& source, Player& player, const CharacterManager& char
     player.colH = std::max(1, JsonValue(source, "col_h", player.colH));
     player.givenName = JsonValue(source, "given_name", player.givenName);
     player.familyName = JsonValue(source, "family_name", player.familyName);
+    player.migrateLegacyIdentity();
     if (source.contains("personality") && source["personality"].is_object()) player.personality = source["personality"];
     if (source.contains("relationship_states") && source["relationship_states"].is_object()) player.relationshipStates = source["relationship_states"];
     player.noteProfileId = JsonValue(source, "note_profile_id", player.noteProfileId);
@@ -522,7 +523,11 @@ void LoadNpcState(const json& source, NpcInstance& npc)
     npc.surname = JsonValue(source, "surname", npc.surname);
     npc.greeting = JsonValue(source, "greeting", npc.greeting);
     npc.scriptId = JsonValue(source, "script_id", npc.scriptId);
-    npc.characterId = JsonValue(source, "character_id", npc.characterId);
+    const auto savedCharacter = JsonValue(source, "character_id", npc.characterId);
+    const bool oldMatejAppearance = npc.characterId == "matej" &&
+        (savedCharacter == "Character_3_char_01" || savedCharacter == "Character_2_char_01");
+    if (!oldMatejAppearance)
+        npc.characterId = savedCharacter;
     npc.x = JsonValue(source, "x", npc.x);
     npc.y = JsonValue(source, "y", npc.y);
     npc.hp = JsonValue(source, "hp", npc.hp);
@@ -885,7 +890,7 @@ json Campaign::saveRuntimeState() const
         dialogNpcId = m_npcManager.npcs()[m_dialogNpcIndex].id;
 
     return json{
-        {"version", 3},
+        {"version", 4},
         {"map", m_currentMapPath},
         {"game_time", SaveDateTime(m_gameTime.now())},
         {"player", SavePlayer(m_player)},
@@ -1005,6 +1010,8 @@ void Campaign::loadRuntimeState(const json& state)
         }
 
         LoadStringSet(state.value("story_flags", json::array()), m_storyFlags);
+        if (JsonValue(state, "version", 0) < 4)
+            completeIntro();
         LoadStringSet(state.value("skill_evidence", json::array()), m_skillEvidence);
         for (const std::string& evidence : m_skillEvidence)
             if (!evidence.empty())

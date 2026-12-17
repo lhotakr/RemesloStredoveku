@@ -3,6 +3,15 @@
   "background_image": "assets/modern/Houska_arrive.png",
   "id": "houska_intro_2d",
   "markers": [],
-  "props": [],
+  "props": [
+    {
+      "font_size": 32,
+      "id": "navigace",
+      "text": "Navigace · Houska",
+      "type": "text",
+      "x": 58,
+      "y": 768
+    }
+  ],
   "type": "image_2d"
 }

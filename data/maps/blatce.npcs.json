@@ -1,7 +1,8 @@
 {
   "npcs": [
     {
-      "character_id": "Character_3_char_01",
+      "character_id": "matej",
+      "greeting": "",
       "hp": 100,
       "id": "Sedlak01",
       "mood": 50,
@@ -11,30 +12,6 @@
       "tile_x": 30,
       "tile_y": 8,
       "type_id": "farmer"
-    },
-    {
-      "character_id": "Character_1_char_07",
-      "hp": 100,
-      "id": "Selka1",
-      "mood": 50,
-      "name": "Matylda",
-      "script_id": "new_dialog",
-      "surname": "z Lípy",
-      "tile_x": 5,
-      "tile_y": 13,
-      "type_id": "farmer"
-    },
-    {
-      "character_id": "Character_2_char_10",
-      "greeting": "Když chceš do kovárny, nejdřív poslouchej železo.",
-      "hp": 100,
-      "id": "BenesKovar",
-      "mood": 55,
-      "name": "Beneš",
-      "script_id": "benes_intro",
-      "tile_x": 29,
-      "tile_y": 15,
-      "type_id": "blacksmith"
     }
   ]
 }

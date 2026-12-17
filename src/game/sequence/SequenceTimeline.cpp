@@ -5,17 +5,32 @@
 
 namespace sequence
 {
+    namespace
+    {
+        bool HasAudioSpan(const ActionDef& action)
+        {
+            return action.type == "duck_music" || action.type == "play_sfx";
+        }
+
+        float ClipDuration(const ActionDef& action)
+        {
+            const float fallback = action.type == "duck_music" ? 3.0f : 0.0f;
+            const float duration = action.duration > 0.0f ? action.duration : action.data.value("duration", fallback);
+            return std::isfinite(duration) ? std::max(0.0f, duration) : 0.0f;
+        }
+    }
+
     bool HasEditableDuration(const ActionDef& action)
     {
         return action.type == "wait" || action.type == "move_actor" || action.type == "camera_move" ||
             action.type == "fade_in" || action.type == "fade_out" || action.type == "screen_flash" ||
-            action.type == "duck_music";
+            HasAudioSpan(action);
     }
 
     float ActionTimelineDuration(const ActionDef& action)
     {
-        // Ducking has an editable hold time, but never delays subsequent actions.
-        if (action.type == "duck_music") return 0.0f;
+        // Audio spans are visible on the timeline but never delay subsequent actions.
+        if (HasAudioSpan(action)) return 0.0f;
         if (action.type == "parallel")
         {
             float duration = 0.0f;
@@ -24,11 +39,7 @@ namespace sequence
                     duration = std::max(duration, std::max(0.0f, child.startDelay) + ActionTimelineDuration(child));
             return duration;
         }
-        // Text and audio start immediately; their duration does not block the next action.
-        if (!HasEditableDuration(action))
-            return 0.0f;
-        const float duration = action.duration > 0.0f ? action.duration : action.data.value("duration", 0.0f);
-        return std::isfinite(duration) ? std::max(0.0f, duration) : 0.0f;
+        return HasEditableDuration(action) ? ClipDuration(action) : 0.0f;
     }
 
     namespace
@@ -37,9 +48,7 @@ namespace sequence
         {
             const float delay = std::isfinite(action.startDelay) ? std::max(0.0f, action.startDelay) : 0.0f;
             const float start = base + delay;
-            const float span = action.type == "duck_music"
-                ? std::max(0.0f, action.duration > 0.0f ? action.duration : action.data.value("duration", 3.0f))
-                : ActionTimelineDuration(action);
+            const float span = HasAudioSpan(action) ? ClipDuration(action) : ActionTimelineDuration(action);
             clips.push_back({path, start, span, delay});
             if (action.type == "parallel")
                 for (int i = 0; i < static_cast<int>(action.children.size()); ++i)
@@ -88,7 +97,7 @@ namespace sequence
     void SetActionDuration(ActionDef& action, float duration)
     {
         if (!std::isfinite(duration) || !HasEditableDuration(action)) return;
-        action.duration = std::max(0.01f, duration);
+        action.duration = std::max(action.type == "play_sfx" ? 0.0f : 0.01f, duration);
         action.data["duration"] = action.duration;
     }
 

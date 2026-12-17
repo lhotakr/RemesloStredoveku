@@ -61,7 +61,8 @@ void Editor::assignSequenceMarkerToAction(const std::string& id, bool recordUndo
     auto* action = sequence::FindTimelineAction(seq.nodes[m_selectedSequenceNodeIndex], path);
     if (!action) return;
     const bool target = action->type == "move_actor" || action->type == "camera_move";
-    if (!target && action->type != "set_camera" && action->type != "spawn_actor" && action->type != "teleport_player") return;
+    if (!target && action->type != "set_camera" && action->type != "spawn_actor" &&
+        action->type != "teleport_player" && action->type != "wait_for_player") return;
     if (recordUndo) markSequenceDirty("assign sequence marker");
     action->data[target ? "target_marker" : "marker"] = id;
     if (action->type == "camera_move") action->data.erase("target_actor");
@@ -79,7 +80,7 @@ void Editor::createSequenceMarker(Point point, bool camera)
     marker.x = static_cast<float>(point.x);
     marker.y = static_cast<float>(point.y);
     marker.z = isSequenceImageScene() ? 0.0f : static_cast<float>(std::max(0.0, point.z - environment.sceneFloorHeight(point.x, point.y)));
-    if (m_sequenceMarkerSnap)
+    if (m_sequenceMarkerSnap && !isSequenceImageScene())
     {
         marker.x = std::round(marker.x * 4) / 4;
         marker.y = std::round(marker.y * 4) / 4;

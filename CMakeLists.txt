@@ -134,6 +134,8 @@ endif()
 add_library(RemesloMedievalUI STATIC
         src/ui/MedievalUI.h
         src/ui/MedievalUI.cpp
+        src/ui/SequenceTextOverlay.h
+        src/ui/SequenceTextOverlay.cpp
         src/ui/DialoguePanel.cpp
         src/ui/DocumentReader.cpp
 )
@@ -278,6 +280,7 @@ add_executable(RemesloStredoveku
         src/game/EditorSchedules.cpp
         src/game/EditorSequences.cpp
         src/game/EditorSequenceMarkers.cpp
+        src/game/EditorSequenceMap.cpp
         src/game/EditorSequenceEntities.cpp
         src/game/EditorSequenceScene2D.cpp
         src/game/EditorSequenceTimeline.cpp

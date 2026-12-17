@@ -68,8 +68,10 @@ struct Player
     bool animationHoldLastFrame = false;
 
     // meta / progression
-    std::string givenName = "Patrik";
-    std::string familyName = "Nìmec";
+    static constexpr const char* DefaultGivenName = "Karel";
+    static constexpr const char* DefaultFamilyName = "Fischer";
+    std::string givenName = DefaultGivenName;
+    std::string familyName = DefaultFamilyName;
     std::string noteProfileId = "scholar_athlete";
     bool isSprinting = false;
     bool isMoving = false;
@@ -77,6 +79,7 @@ struct Player
     void setPosition(float px, float py) { x = px; y = py; }
     std::string fullName() const { return givenName + " " + familyName; }
 
+    void migrateLegacyIdentity();
     void applyBackground(PlayerStats::Background background);
     bool selectCharacter(const std::string& id, const CharacterManager& manager);
     void syncCharacterVariant(const CharacterManager& manager);

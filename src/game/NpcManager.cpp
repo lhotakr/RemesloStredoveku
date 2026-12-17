@@ -623,7 +623,7 @@ void NpcManager::render(SDL_Renderer* renderer, int camX, int camY, const Charac
             }
         }
 
-        auto itAnim = ch->animations.find(animName);
+        auto itAnim = ch->animations.find(npc.sequenceAnimation.empty() ? animName : npc.sequenceAnimation);
 
         if (itAnim == ch->animations.end() || itAnim->second.frames.empty())
         {

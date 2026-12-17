@@ -2,6 +2,7 @@
 #include "BuildInteriorEngine.h"
 
 #include "ControlSettings.h"
+#include "JsonUtils.h"
 #include "PlayerStats.h"
 #include "Utf8.h"
 #include "interior/InteriorMapLoader.h"
@@ -18,6 +19,7 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <memory>
 #include <numeric>
 #include <sstream>
 #include <unordered_set>
@@ -1083,6 +1085,7 @@ void BuildInteriorEngine::swapLoadedMapState(BuildInteriorEngine& other)
     swap(m_runtimeSpriteIds, other.m_runtimeSpriteIds);
     swap(m_runtimeTextureKeys, other.m_runtimeTextureKeys);
     swap(m_nextRuntimeTextureKey, other.m_nextRuntimeTextureKey);
+    swap(m_defaultSpawn, other.m_defaultSpawn);
     swap(m_namedSpawns, other.m_namedSpawns);
 
     swap(m_vectorSectorLookupW, other.m_vectorSectorLookupW);
@@ -1175,6 +1178,7 @@ bool BuildInteriorEngine::loadInteriorAtSpawn(const std::string& interiorIdOrPat
     m_editorDraggingVertex = false;
     m_editorSectorPlacement = false;
     m_editorDrawingSector = false;
+    m_editorDefaultSpawnDirty = false;
     m_editorOpenObjectInspectorOnRelease = false;
     m_sceneDirty = true;
     return true;
@@ -1599,6 +1603,7 @@ bool BuildInteriorEngine::loadInteriorAtSpawnUnsafe(const std::string& interiorI
         m_angle = spawn.value("angle_degrees", 0.0) * kPi / 180.0;
         m_pitch = std::clamp(spawn.value("pitch", 0.0), -0.52, 0.52);
     }
+    m_defaultSpawn = {m_posX, m_posY, m_angle, m_pitch};
 
     if (root.contains("spawns") && root["spawns"].is_object())
     {
@@ -2201,17 +2206,110 @@ bool BuildInteriorEngine::saveInterior(const std::string& interiorIdOrPath)
     try { fs::create_directories(fs::path(path).parent_path()); }
     catch (...) {}
 
+    const SpawnDef spawn{m_posX, m_posY, m_angle, m_pitch};
+    const std::string text = interiorDocument(spawn).dump(2);
+    std::ofstream out(path);
+    if (!out)
+    {
+        m_lastError = "Cannot save interior: " + path;
+        return false;
+    }
+    out << text;
+    out.close();
+    if (!out)
+    {
+        m_lastError = "Cannot save interior: " + path;
+        return false;
+    }
+    m_loadedPath = path;
+    if (m_loadedCastleId.empty())
+    {
+        m_defaultSpawn = spawn;
+        m_editorDefaultSpawnDirty = false;
+    }
+    m_lastError.clear();
+    m_status = "Saved interior: " + path;
+    return true;
+}
+
+bool BuildInteriorEngine::saveInteriorCopy(const fs::path& path, std::string& error,
+                                           const std::string& source) const
+{
+    try
+    {
+        json document;
+        std::string sourceLocation = source;
+        if (source.empty())
+        {
+            const SpawnDef spawn = m_editorDefaultSpawnDirty
+                ? SpawnDef{m_posX, m_posY, m_angle, m_pitch} : m_defaultSpawn;
+            document = interiorDocument(spawn);
+            sourceLocation = currentInteriorLocationId();
+        }
+        else if (source.starts_with("castle:") || source.ends_with(".map.json"))
+        {
+            // Use the editable castle preview with its authored overlays.
+            auto map = std::make_unique<BuildInteriorEngine>();
+            map->m_renderer = m_renderer;
+            if (!map->loadInteriorAtSpawnUnsafe(source, {}))
+            {
+                error = map->lastError();
+                return false;
+            }
+            document = map->interiorDocument(map->m_defaultSpawn);
+            sourceLocation = map->currentInteriorLocationId();
+        }
+        else if (!jsonutils::LoadJsonFileSafe(source, document, error))
+        {
+            return false;
+        }
+
+        if (!document.is_object())
+        {
+            error = "Interior must contain a JSON object: " + sourceLocation;
+            return false;
+        }
+        const std::string oldId = document.value("id", std::string());
+        const std::string id = path.stem().string();
+        document["id"] = id;
+        document["name"] = document.value("name", oldId) + " (" + id + ")";
+        for (const char* key : {"doors", "sprites"})
+        {
+            const auto entries = document.find(key);
+            if (entries == document.end() || !entries->is_array()) continue;
+            for (auto& entry : *entries)
+            {
+                if (!entry.is_object()) continue;
+                const auto target = entry.value("target_interior", std::string());
+                if (!target.empty() && (target == oldId || target == sourceLocation ||
+                    resolveInteriorPath(target) == sourceLocation))
+                    entry["target_interior"] = id;
+            }
+        }
+        return jsonutils::CreateJsonFile(path, document, error);
+    }
+    catch (const std::exception& ex)
+    {
+        error = ex.what();
+        return false;
+    }
+}
+
+json BuildInteriorEngine::interiorDocument(const SpawnDef& spawn) const
+{
     json root;
     root["id"] = m_currentInteriorId;
     root["geometry_mode"] = hasVectorGeometry() ? "polygon_sectors" : "legacy_grid";
     root["name"] = m_displayName;
     root["fov_degrees"] = m_fov * 180.0 / kPi;
     root["eye_height"] = m_eyeHeight;
+    if (m_defaultSolidTexture != kNoTexture)
+        root["default_solid_texture_key"] = m_defaultSolidTexture;
     root["spawn"] = {
-        {"x", m_posX},
-        {"y", m_posY},
-        {"angle_degrees", m_angle * 180.0 / kPi},
-        {"pitch", m_pitch}
+        {"x", spawn.x},
+        {"y", spawn.y},
+        {"angle_degrees", spawn.angle * 180.0 / kPi},
+        {"pitch", spawn.pitch}
     };
     json namedSpawns = json::object();
     for (const auto& pair : m_namedSpawns)
@@ -2443,17 +2541,7 @@ bool BuildInteriorEngine::saveInterior(const std::string& interiorIdOrPath)
         sprites.push_back(std::move(spriteJson));
     }
     root["sprites"] = sprites;
-
-    std::ofstream out(path);
-    if (!out)
-    {
-        m_lastError = "Cannot save interior: " + path;
-        return false;
-    }
-    out << root.dump(2);
-    m_loadedPath = path;
-    m_status = "Saved interior: " + path;
-    return true;
+    return root;
 }
 
 bool BuildInteriorEngine::saveCastleMapSectors()
@@ -2861,6 +2949,8 @@ bool BuildInteriorEngine::saveCastleMapSectors()
 
     m_lastError.clear();
     m_status = U8("Sektorové nastavení bylo uloženo do zdrojové mapy hradu.");
+    if (m_editorDefaultSpawnDirty)
+        m_defaultSpawn = currentCameraSpawn();
     m_editorDefaultSpawnDirty = false;
     return true;
 }
@@ -8229,12 +8319,12 @@ void BuildInteriorEngine::refreshEditorMapList()
 
     m_editorMapChoices = std::move(choices);
     m_editorSelectedMap = -1;
+    const std::string activeLocation = currentInteriorLocationId();
     for (int i = 0; i < static_cast<int>(m_editorMapChoices.size()); ++i)
     {
         const std::string& target = m_editorMapChoices[i].target;
-        if (target == m_currentInteriorId ||
-            target.find("/" + m_currentInteriorId) != std::string::npos ||
-            (!m_loadedPath.empty() && target == m_loadedPath))
+        if (target == activeLocation ||
+            (!target.starts_with("castle:") && resolveInteriorPath(target) == activeLocation))
         {
             m_editorSelectedMap = i;
             break;
@@ -8364,6 +8454,20 @@ void BuildInteriorEngine::renderEditorOverlay()
     }
     ImGui::SameLine();
     if (ImGui::Button(U8("Obnovit pozici"), ImVec2(140, 0))) recoverToLastSafePosition();
+
+    ImGui::BeginDisabled(m_loadedPath.empty());
+    if (ImGui::Button(U8("Duplikovat prostředí")))
+    {
+        const fs::path directory = ProjectRootPath() / "data" / "interiors";
+        const std::string id = jsonutils::NextCopyId(m_currentInteriorId, {directory});
+        const fs::path path = directory / (id + ".json");
+        if (saveInteriorCopy(path, m_lastError))
+        {
+            m_editorPendingLoadTarget = path.string();
+            m_editorLoadRequested = true;
+        }
+    }
+    ImGui::EndDisabled();
 
     ImGui::SliderFloat(U8("Měřítko mapy"), &m_editorMapCellSize, 10.0f, 36.0f, "%.0f");
     ImGui::Checkbox(U8("Kolize kamery"), &m_editorCameraCollision);

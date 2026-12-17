@@ -23,6 +23,7 @@ namespace sequence
         void stop();
         void update(float dt);
         void stepAction();
+        bool skipCurrentLine() { return m_runtime.skipCurrentLine(); }
         bool skip();
         void setPaused(bool paused) { m_runtime.setPaused(paused); }
 

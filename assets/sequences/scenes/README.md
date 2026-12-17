@@ -82,7 +82,7 @@ Příklad nájezdu, který nepohybuje hrdinou a po dokončení ho začne sledova
 ```json
 {
   "type": "camera_move",
-  "target_actor": "patrik",
+  "target_actor": "karel",
   "duration": 3,
   "distance": 2.2,
   "easing": "smooth",
@@ -114,7 +114,7 @@ Délku držení lze upravit i tažením pravého okraje klipu. Akce
 Akce `pickup_item` přidá `item` (ID z inventáře), v množství `count`,
 a skryje objekt uvedený v `prop`. Lze použít i ID objektu přímo z interiéru.
 `once_flag` zabrání opakovanému přidání při návratu do uzlu.
-V úvodu Patrik po prohlédnutí motyky sebere `artifact_hoe` a skryje
+V úvodu Karel po prohlédnutí motyky sebere `artifact_hoe` a skryje
 podlahový objekt `interior_object_3`.
 
 ## Sprity na podlaze v 2.5D

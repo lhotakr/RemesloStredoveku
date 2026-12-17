@@ -1,68 +1,16 @@
 {
     "flags": {
-        "completed": "intro_houska_completed",
+        "completed": "intro_completed",
         "started": "intro_houska_started"
     },
     "id": "intro_houska",
-    "name": "Prijezd pod Housku",
+    "name": "Než přijde bouře",
     "nodes": [
         {
             "actions": [
                 {
-                    "blocking": false,
-                    "fade_ms": 1000,
-                    "id": "assets/audio/music/introCinematics.ogg",
-                    "loops": -1,
-                    "type": "play_music",
-                    "volume": 0.55
-                },
-                {
                     "blocking": true,
-                    "duration": 5.0,
-                    "scene": "Houska_first_view",
-                    "startDelay": 0.0,
-                    "type": "load_scene"
-                },
-                {
-                    "blocking": true,
-                    "duration": 3.0,
-                    "startDelay": 0.0,
-                    "type": "fade_in"
-                },
-                {
-                    "blocking": true,
-                    "duration": 3.0,
-                    "startDelay": 0.0,
-                    "type": "fade_out"
-                },
-                {
-                    "blocking": true,
-                    "duration": 0.0,
-                    "scene": "houska_intro_2d",
-                    "startDelay": 0.0,
-                    "type": "load_scene"
-                },
-                {
-                    "blocking": true,
-                    "duration": 3.0,
-                    "startDelay": 0.0,
-                    "type": "fade_in"
-                },
-                {
-                    "blocking": true,
-                    "duration": 3.0,
-                    "type": "fade_out"
-                },
-                {
-                    "blocking": true,
-                    "scene": "intro_houska_camp",
-                    "startDelay": 0.0,
-                    "type": "load_scene"
-                },
-                {
-                    "blocking": true,
-                    "duration": 1.0,
-                    "type": "fade_in"
+                    "type": "disable_player_control"
                 },
                 {
                     "blocking": true,
@@ -71,96 +19,560 @@
                 },
                 {
                     "blocking": true,
+                    "scene": "intro_karel_call",
+                    "type": "load_scene"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/Discord Join Sound Effect.mp3",
+                    "type": "play_sfx",
+                    "volume": 0.5
+                },
+                {
+                    "blocking": true,
+                    "font": "noto_sans",
+                    "font_size": 65.0,
+                    "text": "Hovor přes discord",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 2.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 0.800000011920929,
+                    "type": "fade_in"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallRadek1.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Radek: Zdar, tak dneska to platí? Můžu až večer A pokud mě zase budete táhnout třicet kilometrů, tak víckrát nejdu!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallPatrik1.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Patrik: Platí. Jen bych chtěl cestou vidět Housku. Včera jsem o ní četl. Prý pod kaplí kdysi bývala brána do pekla.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallKarel1.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Karel: No jasně, se chceš ještě zastavit v pekle? Ale proč ne, zní to zajímavě.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallPatrik2.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Patrik: Já neříkám, že tomu věřím. Ale uznej, že by byla škoda jet kolem a ani se tam nezastavit.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallRadek2.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Radek: A nebyli jsme původně domluvení na Český ráj?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallKarel2.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Karel: Byli. Houska je na Kokořínsku, to je zajížďka. Ale klidně si ji dáme jako první zastávku a pak se vydáme dál.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallRadek3.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Radek: Výborně. Takže jsme ještě nevyjeli a už měníme trasu.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallKarel3.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Karel: Hele, já to mám nejblíž. Vyrazím dřív, mrknu kolem hradu a najdu rozumné místo na spaní. Pošlu vám polohu.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallPatrik3.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Patrik: Hlavně někde, kde nám v noci nespadne strom na hlavu.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/GroupCallKarel4.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "font_size": 50.0,
+                    "text": "Karel: Neboj, už jsem pár nocí v lese, i sám, přežil. A ty zatím zjisti, jestli mají pekelníci otevřeno.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/Discord Voice Disconnect Sound.mp3",
+                    "type": "play_sfx",
+                    "volume": 0.5
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "fade_out"
+                }
+            ],
+            "id": "01_group_call_end",
+            "next": "02_arrive_houska"
+        },
+        {
+            "actions": [
+                {
+                    "blocking": false,
+                    "duration": 3.0,
+                    "fade_in_ms": 500,
+                    "fade_ms": 500,
+                    "fade_out_ms": 300,
+                    "startDelay": 0.0,
+                    "type": "duck_music",
+                    "volume": 0.30000001192092896
+                },
+                {
+                    "blocking": true,
+                    "fade_ms": 1000,
+                    "id": "assets/audio/music/introCinematics.ogg",
+                    "loops": -1,
+                    "startDelay": 0.0,
+                    "type": "play_music",
+                    "volume": 0.55
+                },
+                {
+                    "blocking": true,
+                    "scene": "houska_intro_2d",
+                    "type": "load_scene"
+                },
+                {
+                    "blocking": true,
+                    "duration": 0.6499999761581421,
+                    "type": "fade_in"
+                },
+                {
+                    "blocking": true,
+                    "duration": 2.700000047683716,
+                    "easing": "smooth",
+                    "target_marker": "drive_end",
+                    "type": "camera_move"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/HouskaCarKarel1.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Tak... volno, les a starý hrad. Nic víc dneska nepotřebuju.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrivedRadekMsg1.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Radek · zpráva: My ještě balíme. Než dojedeme, nenaštvi tam místní strašila, ať se aspoň vyspíme :)",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.800000190734863,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "fade_out"
+                },
+                {
+                    "blocking": true,
+                    "scene": "Houska_first_view",
+                    "type": "load_scene"
+                },
+                {
+                    "duration": 1.0,
+                    "type": "fade_in"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/HouskaCarKarel2.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Člověk o tom roky čte, a pak už u toho konečně téměř stojí. Kolik rukou muselo to kamení vytahat nahoru...",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/CarArrive&Stop.mp3",
+                    "type": "play_sfx",
+                    "volume": 1.0
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/HouskaCarKarel3.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: A za pár století si z toho lidi pamatují hlavně příběh o pekle. Zvláštní.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "fade_out"
+                },
+                {
+                    "blocking": true,
+                    "type": "stop_music"
+                },
+                {
+                    "blocking": true,
+                    "scene": "intro_houska_camp",
+                    "type": "load_scene"
+                },
+                {
+                    "blocking": true,
+                    "cloudiness": 35,
+                    "rain": false,
+                    "type": "set_weather",
+                    "wind": 4
+                },
+                {
+                    "blocking": true,
                     "type": "set_time",
                     "value": "late_afternoon"
                 },
                 {
                     "blocking": true,
-                    "distance": 2.2,
-                    "duration": 3.0,
-                    "easing": "smooth",
-                    "follow_after": true,
-                    "target_actor": "patrik",
-                    "type": "camera_move"
+                    "enabled": false,
+                    "type": "camera_follow"
                 },
                 {
                     "blocking": true,
-                    "duration": 7.099999904632568,
-                    "text": "Tři hodiny jízdy za mnou ... tak jo ... najdu si nějaký pěkný místo na hamaku ... už padám únavou.",
+                    "duration": 1.0,
+                    "type": "fade_in"
+                },
+                {
+                    "blocking": true,
+                    "type": "enable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "text": "Šipkami se můžeš rozhlédnout.",
                     "type": "show_text"
                 },
                 {
-                    "blocking": false,
-                    "duration": 6.800000190734863,
-                    "fade_in_ms": 500,
-                    "fade_out_ms": 300,
-                    "type": "duck_music",
-                    "volume": 0.3
-                },
-                {
                     "blocking": true,
-                    "id": "assets/audio/Cinematics/Intro/Intro_Patrik_00.mp3",
-                    "type": "play_voice"
-                },
-                {
-                    "blocking": true,
-                    "duration": 7.099999904632568,
+                    "duration": 4.5,
                     "type": "wait"
                 },
                 {
-                    "actor": "patrik",
-                    "animation": "walk_left",
-                    "type": "set_actor_animation"
-                },
-                {
-                    "actor": "patrik",
                     "blocking": true,
-                    "duration": 3.0,
-                    "target_marker": "forest_path_start",
-                    "type": "move_actor"
+                    "type": "hide_text"
                 },
                 {
-                    "type": "hide_text"
+                    "blocking": true,
+                    "type": "disable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/ForestAmbience.mp3",
+                    "type": "play_music",
+                    "volume": 0.20000000298023224
                 }
             ],
-            "id": "arrival",
-            "next": "forest_walk"
+            "id": "02_arrive_houska",
+            "next": "03_camp_search"
         },
         {
             "actions": [
                 {
-                    "actor": "patrik",
-                    "preserve_offset": true,
-                    "smoothing": 3.0,
+                    "actor": "karel",
+                    "blocking": true,
+                    "distance": 3.2,
+                    "preserve_offset": false,
+                    "smoothing": 2.5,
                     "type": "camera_follow"
                 },
                 {
-                    "actor": "patrik",
-                    "animation": "walk_left",
-                    "type": "set_actor_animation"
-                },
-                {
-                    "actor": "patrik",
                     "blocking": true,
-                    "duration": 9.0,
-                    "target_marker": "forest_path_end",
-                    "type": "move_actor"
+                    "id": "assets/audio/sequences/KarelArrived1.mp3",
+                    "type": "play_voice"
                 },
                 {
-                    "actor": "patrik",
+                    "blocking": true,
+                    "text": "Karel: Místo vypadá dobře, pošlu souřadnice, až konečně chytím signál.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.099999904632568,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived2.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Tak, dva pořádný stromy, sucho pod nohama... a hlavně ať mi do hamaky nenateče jako minule u Mácháče.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.699999809265137,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "type": "enable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "text": "Drž klávesu pro pohyb vpřed a pokračuj po pěšině.",
+                    "type": "show_text"
+                },
+                {
+                    "actor": "karel",
+                    "blocking": true,
+                    "duration": 2.0,
+                    "easing": "linear",
+                    "idle_animation": "idle_left",
+                    "player_driven": true,
+                    "target_marker": "forest_path_start",
+                    "type": "move_actor",
+                    "walk_animation": "walk_left"
+                },
+                {
+                    "actor": "karel",
+                    "blocking": true,
+                    "duration": 8.0,
+                    "easing": "linear",
+                    "idle_animation": "idle_left",
+                    "player_driven": true,
+                    "target_marker": "forest_path_end",
+                    "type": "move_actor",
+                    "walk_animation": "walk_left"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "type": "disable_player_control"
+                },
+                {
+                    "actor": "karel",
                     "animation": "walk_left",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "blocking": true,
                     "duration": 1.5,
                     "target_marker": "hoe_inspect",
                     "type": "move_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "idle_left",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
@@ -169,43 +581,106 @@
                     "easing": "smooth",
                     "target_marker": "Motyka",
                     "type": "camera_move"
-                },
+                }
+            ],
+            "id": "03_camp_search",
+            "next": "04_artifact_pickup"
+        },
+        {
+            "actions": [
                 {
-                    "duration": 6.199999809265137,
-                    "text": "Hm... zvláštní. Tohle vypadá dost starý... kde se to tady vzalo?",
-                    "type": "show_text"
-                },
-                {
-                    "blocking": false,
-                    "duration": 5.900000095367432,
-                    "fade_in_ms": 500,
-                    "fade_out_ms": 300,
-                    "type": "duck_music",
-                    "volume": 0.3
-                },
-                {
-                    "id": "assets/audio/Cinematics/Intro/Intro_Patrik_01.mp3",
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived3.mp3",
                     "type": "play_voice"
                 },
                 {
                     "blocking": true,
-                    "duration": 6.199999809265137,
+                    "text": "Karel: Co to tu leží? Nějaký rezavý železo?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.299999952316284,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "actor": "karel",
+                    "animation": "pickup_left",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "count": 1,
+                    "item": "artifact_hoe",
+                    "once_flag": "intro_houska_hoe_picked_up",
+                    "prop": "floor_decoration_1",
+                    "type": "pickup_item"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/WindBlowing.mp3",
+                    "type": "play_sfx"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived4.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Motyka? Nebo něco takovýho? No, rozhodně to nevypadá nově.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived5.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Co to? ... Znak? Možná jen poškození.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel vyfotí železnou hlavu bez násady. Fotografie čeká na signál.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.0,
                     "type": "wait"
                 },
                 {
                     "type": "hide_text"
-                },
-                {
-                    "actor": "patrik",
-                    "animation": "pickup_left",
-                    "type": "set_actor_animation"
-                },
-                {
-                    "count": 1,
-                    "item": "artifact_hoe",
-                    "once_flag": "intro_houska_hoe_picked_up",
-                    "prop": "interior_object_3",
-                    "type": "pickup_item"
                 },
                 {
                     "blocking": true,
@@ -215,71 +690,40 @@
                     "follow_after": true,
                     "height": 1.3,
                     "pitch": -0.03,
-                    "target_actor": "patrik",
+                    "target_actor": "karel",
                     "type": "camera_move"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "walk_left",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
-                    "actor": "patrik",
-                    "blocking": true,
+                    "actor": "karel",
                     "duration": 6.800000190734863,
                     "target_marker": "camp_spot",
                     "type": "move_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "idle_right",
                     "type": "set_actor_animation"
                 },
                 {
-                    "blocking": true,
                     "duration": 2.0,
                     "easing": "smooth",
                     "target_marker": "camp_camera",
                     "type": "camera_move"
                 },
                 {
-                    "duration": 9.300000190734863,
-                    "text": "Hm... dva stromy akorát. To půjde. Tak jo, bágl dolů… ať máme kde spát.",
-                    "type": "show_text"
-                },
-                {
-                    "blocking": false,
-                    "duration": 9.0,
-                    "fade_in_ms": 500,
-                    "fade_out_ms": 300,
-                    "type": "duck_music",
-                    "volume": 0.3
-                },
-                {
-                    "id": "assets/audio/Cinematics/Intro/Intro_Patrik_02.mp3",
-                    "type": "play_voice"
-                },
-                {
-                    "blocking": true,
-                    "duration": 9.300000190734863,
-                    "type": "wait"
-                },
-                {
-                    "type": "hide_text"
-                }
-            ],
-            "id": "forest_walk",
-            "next": "camp"
-        },
-        {
-            "actions": [
-                {
                     "blocking": true,
                     "prop": "backpack",
                     "type": "show_prop"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
+                    "blocking": true,
                     "character": "patrik",
                     "kind": "cinematic",
                     "marker": "camp_spot",
@@ -287,50 +731,44 @@
                     "type": "spawn_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "walk_up",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
-                    "actor": "patrik",
-                    "blocking": true,
+                    "actor": "karel",
                     "duration": 1.600000023841858,
                     "target_marker": "hammock_setup_left",
                     "type": "move_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "interact_right",
-                    "type": "set_actor_animation"
-                },
-                {
                     "blocking": true,
-                    "duration": 1.399999976158142,
-                    "type": "wait"
-                },
-                {
-                    "actor": "patrik",
-                    "animation": "walk_right",
                     "type": "set_actor_animation"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
+                    "animation": "walk_right",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "actor": "karel",
                     "blocking": true,
                     "duration": 1.600000023841858,
                     "target_marker": "hammock_setup_right",
                     "type": "move_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "interact_right",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
                     "blocking": true,
-                    "duration": 1.399999976158142,
-                    "type": "wait"
-                },
-                {
                     "prop": "hammock",
                     "type": "show_prop"
                 },
@@ -340,102 +778,235 @@
                     "type": "wait"
                 },
                 {
-                    "actor": "patrik",
+                    "blocking": true,
+                    "prop": "plachta",
+                    "type": "show_prop"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.399999976158142,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.399999976158142,
+                    "type": "wait"
+                },
+                {
+                    "actor": "karel",
                     "animation": "walk_down",
+                    "blocking": true,
                     "type": "set_actor_animation"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "blocking": true,
                     "duration": 1.399999976158142,
                     "target_marker": "camp_rest",
                     "type": "move_actor"
                 },
                 {
-                    "actor": "patrik",
+                    "actor": "karel",
                     "animation": "idle_left",
-                    "type": "set_actor_animation"
-                },
-                {
                     "blocking": true,
-                    "duration": 1.5,
-                    "type": "wait"
+                    "type": "set_actor_animation"
                 }
             ],
-            "id": "camp",
-            "next": "evening"
+            "id": "04_artifact_pickup",
+            "next": "05_storm_climax"
         },
         {
             "actions": [
                 {
+                    "blocking": true,
                     "type": "set_time",
                     "value": "evening"
                 },
                 {
-                    "actor": "patrik",
-                    "animation": "lie_down_left",
                     "blocking": true,
-                    "type": "set_actor_animation"
+                    "id": "assets/audio/sequences/KarelArrivedPatrikMsg1.mp3",
+                    "type": "play_voice"
                 },
                 {
+                    "blocking": true,
+                    "text": "Patrik · hlasová zpráva: Hele, my budeme mít zpoždění. Radek ještě shání něco k jídlu, tak vydrž.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived6.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Klasika... hlavně že chce hubnout, no tak vydržím, nejsem z cukru.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.400000095367432,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "text": "Telefon · Fotografie čeká na odeslání.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 2.799999952316284,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "type": "set_music_volume",
+                    "volume": 0.05999999865889549
+                },
+                {
+                    "blocking": true,
+                    "duration": 12.5,
+                    "id": "assets/audio/sequences/Raining.mp3",
+                    "label": "Raining",
+                    "type": "play_sfx",
+                    "volume": 0.3199999928474426
+                },
+                {
+                    "blocking": true,
+                    "cloudiness": 83,
+                    "rain": true,
+                    "rain_intensity": 0.4,
+                    "type": "set_weather",
+                    "wind": 25
+                },
+                {
+                    "blocking": true,
+                    "type": "set_sfx_volume",
+                    "volume": 0.5799999833106995
+                },
+                {
+                    "blocking": true,
+                    "cloudiness": 96,
+                    "rain": true,
+                    "rain_intensity": 0.95,
+                    "type": "set_weather",
+                    "wind": 46
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived7.mp3",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "text": "Karel: Prej jen přeháňky, tohle nebylo plánovaný!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "fade_ms": 500,
+                    "type": "stop_music"
+                },
+                {
+                    "blocking": true,
                     "duration": 2.0,
                     "type": "wait"
-                }
-            ],
-            "id": "evening",
-            "next": "storm"
-        },
-        {
-            "actions": [
-                {
-                    "cloudiness": 95.0,
-                    "rain": true,
-                    "rain_intensity": 0.75,
-                    "type": "set_weather",
-                    "wind": 35.0
                 },
                 {
-                    "id": "thunder_distant",
-                    "type": "play_sfx"
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelArrived8.mp3",
+                    "type": "play_voice"
                 },
                 {
-                    "duration": 0.6000000238418579,
-                    "intensity": 0.2,
-                    "type": "camera_shake"
+                    "blocking": true,
+                    "text": "Karel: To je nějaký divný...",
+                    "type": "show_text"
                 },
                 {
-                    "duration": 1.0,
+                    "blocking": true,
+                    "duration": 3.5,
                     "type": "wait"
                 },
                 {
                     "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 0.0,
                     "id": "assets/audio/Cinematics/Intro/Thunderstorm.wav",
                     "type": "play_sfx"
                 },
                 {
-                    "duration": 0.25,
-                    "intensity": 1.0,
+                    "blocking": true,
+                    "duration": 0.5,
+                    "intensity": 0.23,
+                    "type": "camera_shake"
+                },
+                {
+                    "blocking": true,
+                    "duration": 0.2199999988079071,
+                    "intensity": 1,
                     "type": "screen_flash"
                 },
                 {
-                    "duration": 1.2000000476837158,
+                    "blocking": true,
+                    "duration": 0.3499999940395355,
                     "type": "fade_out"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.5,
+                    "type": "wait"
                 }
             ],
-            "id": "storm",
-            "next": "transition"
+            "id": "05_storm_climax",
+            "next": "06_time_jump"
         },
         {
             "actions": [
                 {
-                    "blocking": true,
                     "mode": "2d",
                     "type": "change_renderer_mode"
                 },
                 {
                     "blocking": true,
+                    "type": "disable_player_control"
+                },
+                {
+                    "actor": "player",
+                    "animation": "lie_down_down",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
                     "map": "blatce.rvm",
-                    "spawn": "forest_morning_spawn",
                     "type": "load_map"
                 },
                 {
@@ -446,49 +1017,193 @@
                 {
                     "blocking": true,
                     "type": "set_time",
-                    "value": "morning"
+                    "value": "08:00"
                 },
                 {
                     "blocking": true,
-                    "cloudiness": 35.0,
+                    "cloudiness": 35,
                     "rain": false,
                     "type": "set_weather",
-                    "wind": 5.0
+                    "wind": 5
                 },
                 {
-                    "duration": 1.5,
+                    "duration": 1.399999976158142,
                     "type": "fade_in"
-                }
-            ],
-            "id": "transition",
-            "next": "awakening"
-        },
-        {
-            "actions": [
-                {
-                    "type": "disable_player_control"
-                },
-                {
-                    "duration": 1.0,
-                    "type": "wait"
-                },
-                {
-                    "blocking": false,
-                    "duration": 4.699999809265137,
-                    "fade_in_ms": 500,
-                    "fade_out_ms": 300,
-                    "type": "duck_music",
-                    "volume": 0.3
                 },
                 {
                     "blocking": true,
-                    "id": "assets/audio/Cinematics/Intro/Intro_Patrik_04.mp3",
+                    "id": "assets/audio/sequences/KarelMoved01.mp3",
+                    "label": "Karel, co je?",
                     "type": "play_voice"
                 },
                 {
                     "blocking": true,
-                    "duration": 2.0,
-                    "text": "Co... co se stalo? Počkat... kde mám auto?",
+                    "label": "Karel, co je?",
+                    "text": "Karel: Au... Co se to stalo?",
+                    "type": "show_text"
+                },
+                {
+                    "duration": 3.0,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelMoved02.mp3",
+                    "label": "K: Plachta? Hamaka? Kde jsou?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Plachta? Hamaka? Kde jsou?",
+                    "text": "Karel: Plachta? Hamaka? Kde jsou?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.200000047683716,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "text": "Telefon · Bez sítě a bez polohy.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 2.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelMoved03.mp3",
+                    "label": "K: To snad ne... a kde mám auto?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: To snad ne... a kde mám auto?",
+                    "text": "Karel: To snad ne... a kde mám auto?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.799999952316284,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelMoved04.mp3",
+                    "label": "K: Patriku! Radku?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Patriku! Radku?",
+                    "text": "Karel: Patriku? Radku? Slyšíte mě někdo?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.5,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "actor": "matej",
+                    "blocking": true,
+                    "kind": "npc",
+                    "marker": "matej_encounter",
+                    "ref": "Sedlak01",
+                    "type": "spawn_actor"
+                },
+                {
+                    "actor": "matej",
+                    "animation": "idle_left",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "text": "Rozhlédni se a vydej se lesem na východ.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "type": "enable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "marker": "forest_exit",
+                    "radius": 28,
+                    "type": "wait_for_player"
+                },
+                {
+                    "blocking": true,
+                    "type": "disable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                }
+            ],
+            "id": "06_time_jump",
+            "next": "07_matej_encounter"
+        },
+        {
+            "actions": [
+                {
+                    "actor": "player",
+                    "blocking": true,
+                    "direction": "matej",
+                    "type": "face_actor"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact01.mp3",
+                    "label": "M: Stój, člověče!",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Stój, člověče!",
+                    "text": "Matěj: Stój, člověče! Ktož jsi a co tuto za časného jitra v lese pohledáváš?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstConcact01.mp3",
+                    "label": "K: Já... dobrý den.",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Já... dobrý den.",
+                    "text": "Karel: Já... dobrý den. Nezlobte se. Trochu jsem zabloudil.",
                     "type": "show_text"
                 },
                 {
@@ -501,25 +1216,816 @@
                 },
                 {
                     "blocking": true,
-                    "type": "enable_player_control"
+                    "id": "assets/audio/sequences/MatejFirstContact02.mp3",
+                    "label": "M: Zabloudil?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Zabloudil?",
+                    "text": "Matěj: Zblúdil jsi? A bez pláště v takovémto studenu? Podivné rúcho na sobě nosíš. Odkudž přicházíš?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact02.mp3",
+                    "label": "K: Od hradu Houska",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Od hradu Houska",
+                    "text": "Karel: Od hradu Houska... aspoň myslím. Nevíte, kudy je to k hradu?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact03.mp3",
+                    "label": "M: K hradu Houska pravíš?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: K hradu Houska pravíš?",
+                    "text": "Matěj: K hradu Houska pravíš? Nuže, cesta k ní nedaleko jest. Než pověz mi, odkudž ses tuto vzal, že cesty k ní neznáš?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 9.0,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact03.mp3",
+                    "label": "K: Hele... vy tu máte nějakou",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Hele... vy tu máte nějakou",
+                    "text": "Karel: Hele... vy tu máte nějakou historickou akci? Natáčíte něco?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.0,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact04.mp3",
+                    "label": "M: Nerozumiem slovóm tvým",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Nerozumiem slovóm tvým",
+                    "text": "Matěj: Nerozumiem slovóm tvým. Zdaliž raněn jsi? Hleď, na čele krev máš!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact04.mp3",
+                    "label": "K: Asi jsem dostal ránu",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Asi jsem dostal ránu",
+                    "text": "Karel: Asi jsem dostal ránu. Potřebuju telefonovat kamarádům.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.0,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact05.mp3",
+                    "label": "M: Komuž pravíš?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Komuž pravíš?",
+                    "text": "Matěj: Komuž pravíš? Věru, tak podivně mluvíš, až se bojím, zdali tě zimnice či horkost nesužuje!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.0,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact05.mp3",
+                    "label": "K: Já se opravdu nezbláznil.",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Já se opravdu nezbláznil.",
+                    "text": "Karel: Já se opravdu nezbláznil. Jsme tu tři kamarádi. Patrik a Radek měli přijet za mnou. Neviděl jste tady nějaké auto?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 9.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact06.mp3",
+                    "label": "M: Vóz pravíš?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Vóz pravíš?",
+                    "text": "Matěj: Vóz pravíš? Po této stezce dnes nižádný nejel. A ty, nebohý člověče, sotva na nohú stojíš!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact06.mp3",
+                    "label": "K: Tak moment... ",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Tak moment... ",
+                    "text": "Karel: Tak moment... Jaký vůz? Já myslím auto. S motorem.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact07.mp3",
+                    "label": "M: Což to za divnú řeč vedeš?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Což to za divnú řeč vedeš?",
+                    "text": "Matěj: Což to za divnú řeč vedeš? Nerozumiem ti ani slova! Nuže, buď, jakž buď, zde tě samého státi nenechám.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact07.mp3",
+                    "label": "K: Počkejte. Kde to",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Počkejte. Kde to",
+                    "text": "Karel: Počkejte. Kde to vlastně jsme?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact08.mp3",
+                    "label": "M: V lesiech pod Húskú",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: V lesiech pod Húskú",
+                    "text": "Matěj: V lesiech pod Húskú, kdež jinde! Chceš-li, pojď se mnú do vsi. U ohně se zahřeješ a povieš mi, ktož jsi a odkudž přicházieš.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 10.600000381469727,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact08.mp3",
+                    "label": "K: Mé jméno je Karel. ",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Mé jméno je Karel. ",
+                    "text": "Karel: Mé jméno je Karel. Karel Fischer.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.200000047683716,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact09.mp3",
+                    "label": "M: Jáť jsem Matěj.",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Jáť jsem Matěj.",
+                    "text": "Matěj: Jáť jsem Matěj. Nuže, pojď se mnú, Karle. A pilně hleď pod nohy, neb stezka po dešti zrádná jest!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.600000381469727,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
                 }
             ],
-            "id": "awakening",
-            "next": "meet_matej"
+            "id": "07_matej_encounter",
+            "next": "07_matej_walk"
         },
         {
             "actions": [
                 {
-                    "flag": "intro_houska_completed",
+                    "actor": "matej",
+                    "animation": "walk_right",
+                    "blocking": false,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "type": "enable_player_control"
+                },
+                {
+                    "actions": [
+                        {
+                            "actor": "matej",
+                            "blocking": true,
+                            "duration": 10.0,
+                            "easing": "linear",
+                            "target_marker": "matej_path_bend",
+                            "type": "move_actor"
+                        },
+                        {
+                            "text": "Matěj: Hleď na skálu tamhle, za ní se stezka stáčí k vodě.",
+                            "type": "show_text"
+                        }
+                    ],
+                    "blocking": false,
+                    "type": "parallel"
+                },
+                {
+                    "actor": "matej",
+                    "animation": "idle_left",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact09.mp3",
+                    "label": "K: Vy tu chodíte bez mapy?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Vy tu chodíte bez mapy?",
+                    "text": "Karel: Vy tu chodíte bez mapy?",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 2.299999952316284,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact10.mp3",
+                    "label": "M: Nač by mi mapa byla",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Nač by mi mapa byla",
+                    "text": "Matěj: Nač by mi mapa byla, když cestu tuto od malička znám? Však každú stezku i pěšinu v těchto lesiech dobře znám!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 9.600000381469727,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact10.mp3",
+                    "label": "K: Hm... jasně.",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Hm... jasně.",
+                    "text": "Karel: Hm... jasně. To dává smysl.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.700000047683716,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact11.mp3",
+                    "label": "M: A ty, Karle, odkudž",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: A ty, Karle, odkudž",
+                    "text": "Matěj: A ty, Karle, odkudž pocházieš? Věru, tak podivnú řečí mluvíš, že ani mezi Němci našimi takové neslýchám!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 8.600000381469727,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "type": "enable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "text": "Po pěšině pokračuj za Matějem na severovýchod.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "marker": "matej_path_bend",
+                    "radius": 45,
+                    "type": "wait_for_player"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact11.mp3",
+                    "label": "K: Z Aše. Je to daleko",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Z Aše. Je to daleko",
+                    "text": "Karel: Z Aše. Je to daleko na západě. Já... fakt nevím, jak vám to vysvětlit.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "actor": "matej",
+                    "animation": "walk_right",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "actions": [
+                        {
+                            "actor": "matej",
+                            "blocking": true,
+                            "duration": 12.0,
+                            "easing": "linear",
+                            "target_marker": "matej_shelter",
+                            "type": "move_actor"
+                        }
+                    ],
+                    "blocking": true,
+                    "type": "parallel"
+                },
+                {
+                    "actor": "matej",
+                    "animation": "idle_left",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact12.mp3",
+                    "label": "M: Z Aše, pravíš?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Z Aše, pravíš?",
+                    "text": "Matěj: Z Aše, pravíš? Věru, o takovém místě jsem neslýchal. Však nedumej nad tím nyní, Karle. Prvé se u nás naješ a zahřeješ, potom mi povíš, kterak ses až do našich lesóv zatoulal.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 13.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "text": "Dojdi za Matějem k prvním domům.",
+                    "type": "show_text"
+                },
+                {
+                    "marker": "shelter_handoff",
+                    "radius": 32,
+                    "type": "wait_for_player"
+                },
+                {
+                    "type": "disable_player_control"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact12.mp3",
+                    "label": "K: Tohle... tohle přece",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Tohle... tohle přece",
+                    "text": "Karel: Tohle... tohle přece nemůže být skanzen.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.599999904632568,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejFirstContact13.mp3",
+                    "label": "M: Což to pravíš, Karle?",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Což to pravíš, Karle?",
+                    "text": "Matěj: Což to pravíš, Karle? Jakýže skanzen? Věru, nerozumiem ti!",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 5.300000190734863,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelFirstContact13.mp3",
+                    "label": "K: Ehh... Jen se rozhlížím.",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Ehh... Jen se rozhlížím.",
+                    "text": "Karel: Ehh... Jen se rozhlížím.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.200000047683716,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "fade_out"
+                }
+            ],
+            "id": "07_matej_walk",
+            "next": "08_first_shelter"
+        },
+        {
+            "actions": [
+                {
+                    "blocking": true,
+                    "scene": "intro_matej_shelter",
+                    "type": "load_scene"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.2000000476837158,
+                    "type": "fade_in"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatenHut01.mp3",
+                    "label": "M: Posaď se tuto, Karle",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Posaď se tuto, Karle",
+                    "text": "Matěj: Posaď se tuto, Karle, blíže k ohni. Jez zvolna, ať ti nevolno nebývá. Až se vyspíš a sil nabudeš, snad mi zítra povíš, kteraká příhoda tě potkala.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 11.600000381469727,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelHut01.mp3",
+                    "label": "K: Já nevím, jak vám poděkovat",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: Já nevím, jak vám poděkovat",
+                    "text": "Karel: Já nevím, jak vám poděkovat. Opravdu.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 4.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejHut02.mp3",
+                    "label": "M: Vděk slovem projevený",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Vděk slovem projevený",
+                    "text": "Matěj: Vděk slovem projevený pěkná věc jest, však skutek nad slova více váží. Až sil nabudeš, věru, najde se u nás dílo, při němž rukú svých přiložíš.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 12.399999618530273,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/KarelHut02.mp3",
+                    "label": "K: To zvládnu, musím. ",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "K: To zvládnu, musím. ",
+                    "text": "Karel: To zvládnu, musím. Jen... doufám, že mě kamarádi najdou.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 6.400000095367432,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "id": "assets/audio/sequences/MatejHut03.mp3",
+                    "label": "M: Nuže, na všecky starosti",
+                    "type": "play_voice"
+                },
+                {
+                    "blocking": true,
+                    "label": "M: Nuže, na všecky starosti",
+                    "text": "Matěj: Nuže, na všecky starosti bude času dosti zítra. Nynie odpočívaj, Karle, a sil nabývaj.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 7.199999809265137,
+                    "type": "wait"
+                },
+                {
+                    "type": "hide_text"
+                },
+                {
+                    "actor": "karel",
+                    "animation": "interact_right",
+                    "blocking": true,
+                    "type": "set_actor_animation"
+                },
+                {
+                    "blocking": true,
+                    "text": "Telefon · Poslední zpráva Radkovi zůstala neodeslaná.",
+                    "type": "show_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 3.200000047683716,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "type": "hide_text"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.5,
+                    "type": "wait"
+                },
+                {
+                    "blocking": true,
+                    "duration": 1.0,
+                    "type": "fade_out"
+                }
+            ],
+            "id": "08_first_shelter",
+            "next": "09_intro_completed"
+        },
+        {
+            "actions": [
+                {
+                    "scene": "intro_karel_title",
+                    "type": "load_scene"
+                },
+                {
+                    "duration": 0.5,
+                    "type": "fade_in"
+                },
+                {
+                    "prop": "titul",
+                    "type": "show_prop"
+                },
+                {
+                    "duration": 2.5,
+                    "type": "wait"
+                },
+                {
+                    "prop": "datum",
+                    "type": "show_prop"
+                },
+                {
+                    "duration": 3.5999999046325684,
+                    "type": "wait"
+                },
+                {
+                    "duration": 1.0,
+                    "type": "fade_out"
+                },
+                {
+                    "mode": "2d",
+                    "type": "change_renderer_mode"
+                },
+                {
+                    "type": "disable_player_control"
+                },
+                {
+                    "marker": "shelter_handoff",
+                    "type": "teleport_player"
+                },
+                {
+                    "duration": 1.0,
+                    "type": "fade_in"
+                },
+                {
+                    "flag": "intro_completed",
                     "type": "set_flag"
                 },
                 {
-                    "set_flag": "intro_houska_completed",
+                    "type": "enable_player_control"
+                },
+                {
                     "type": "end_sequence"
                 }
             ],
-            "id": "meet_matej"
+            "id": "09_intro_completed"
         }
     ],
-    "start": "arrival"
+    "start": "01_group_call_end"
 }

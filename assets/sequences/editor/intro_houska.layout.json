@@ -1,36 +1,44 @@
 {
   "nodes": {
-    "arrival": {
+    "01_group_call_end": {
       "x": 48.0,
       "y": 32.0
     },
-    "awakening": {
-      "x": 48.0,
-      "y": 704.0
-    },
-    "camp": {
-      "x": 48.0,
-      "y": 256.0
-    },
-    "evening": {
-      "x": 48.0,
-      "y": 368.0
-    },
-    "forest_walk": {
+    "02_arrive_houska": {
       "x": 48.0,
       "y": 144.0
     },
-    "meet_matej": {
+    "03_camp_search": {
       "x": 48.0,
-      "y": 816.0
+      "y": 256.0
     },
-    "storm": {
+    "04_artifact_pickup": {
+      "x": 48.0,
+      "y": 368.0
+    },
+    "05_storm_climax": {
       "x": 48.0,
       "y": 480.0
     },
-    "transition": {
+    "06_time_jump": {
       "x": 48.0,
       "y": 592.0
+    },
+    "07_matej_encounter": {
+      "x": 48.0,
+      "y": 704.0
+    },
+    "07_matej_walk": {
+      "x": 48.0,
+      "y": 816.0
+    },
+    "08_first_shelter": {
+      "x": 48.0,
+      "y": 928.0
+    },
+    "09_intro_completed": {
+      "x": 48.0,
+      "y": 1040.0
     }
   },
   "sequence": "intro_houska"
