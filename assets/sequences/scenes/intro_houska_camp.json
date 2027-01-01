@@ -3,7 +3,7 @@
     {
       "animation": "idle_down",
       "character": "patrik_s_batohem",
-      "id": "patrik",
+      "id": "karel",
       "marker": "Player_start",
       "scale": 1.9,
       "visible": true,
@@ -12,7 +12,7 @@
   ],
   "camera": {
     "angle_degrees": 0,
-    "follow": "patrik",
+    "follow": "karel",
     "marker": "arrival_camera",
     "pitch": 0.02
   },
@@ -159,8 +159,35 @@
       "id": "camp_rest",
       "pitch": 0.0,
       "type": "sequence",
-      "x": 39.75,
-      "y": 4.099999904632568,
+      "x": 40.30472183227539,
+      "y": 3.298490047454834,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "HoeOnTheDirt",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 25.814498901367188,
+      "y": 1.5370454788208008,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "floor_decoration_2_position",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 41.588714599609375,
+      "y": 1.3589636087417603,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "floor_decoration_3_position",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 42.02934646606445,
+      "y": 4.356006622314453,
       "z": 0.0
     }
   ],
@@ -186,6 +213,52 @@
       "scale": 1.07,
       "texture": "assets/modern/Hammock.png",
       "visible": false
+    },
+    {
+      "id": "plachta",
+      "marker": "hammock_center",
+      "scale": 1.2899999618530273,
+      "texture": "assets/Interior/Tarp.png",
+      "visible": false,
+      "z_offset": 0.4099999964237213
+    },
+    {
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "floor_decoration_1",
+      "marker": "HoeOnTheDirt",
+      "render_mode": "floor",
+      "scale": 0.36000001430511475,
+      "texture": "assets/data/items/artifact_hoe.png",
+      "visible": true,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "floor_decoration_2",
+      "marker": "floor_decoration_2_position",
+      "render_mode": "billboard",
+      "scale": 4.320000171661377,
+      "texture": "assets/Castles/Houska1400/forest_tree_leaf_01.png",
+      "visible": true,
+      "voxel": false,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "floor_decoration_3",
+      "marker": "floor_decoration_3_position",
+      "render_mode": "billboard",
+      "scale": 5.429999828338623,
+      "texture": "assets/Castles/Houska1400/forest_tree_leaf_02.png",
+      "visible": true,
+      "voxel": false,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
     }
   ]
 }

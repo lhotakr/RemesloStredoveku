@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include "EditorWidgets.h"
 
 #include "PathUtils.h"
 #include "JsonUtils.h"
@@ -6,6 +7,7 @@
 #include "game/sequence/SequenceAudio.h"
 #include "game/sequence/SequenceTimeline.h"
 #include "game/sequence/SequenceEditing.h"
+#include "ui/SequenceTextOverlay.h"
 
 #include <algorithm>
 #include <cmath>
@@ -67,7 +69,7 @@ namespace
         void setCameraShake(float intensity, float duration, float frequency) override { m_editor.sequenceEditorPreviewSetCameraShake(intensity, duration, frequency); }
         void setFadeAlpha(float alpha) override { m_editor.sequenceEditorPreviewSetFadeAlpha(alpha); }
         void setFlashAlpha(float alpha) override { m_editor.sequenceEditorPreviewSetFlashAlpha(alpha); }
-        void showSequenceText(const std::string& text, float duration) override { m_editor.sequenceEditorPreviewShowText(text, duration); }
+        void showSequenceText(const std::string& text, float duration, const sequence::TextStyle&) override { m_editor.sequenceEditorPreviewShowText(text, duration); }
         void hideSequenceText() override { m_editor.sequenceEditorPreviewHideText(); }
         void playMusic(const std::string& id, int, int) override { m_editor.sequenceEditorPreviewLog("PREVIEW: play_music " + id); }
         void stopMusic(int) override { m_editor.sequenceEditorPreviewLog("PREVIEW: stop_music simulated"); }
@@ -99,7 +101,7 @@ namespace
 
     static std::string ActionLabel(const sequence::ActionDef& action, int index)
     {
-        return "[" + std::to_string(index + 1) + "] " + (action.type.empty() ? "<missing>" : action.type);
+        return "[" + std::to_string(index + 1) + "] " + sequence::ActionDisplayName(action);
     }
 
     static float JsonFloat(const nlohmann::json& j, const char* key, float fallback = 0.0f)
@@ -128,6 +130,40 @@ namespace
         bool value = data.value(key, fallback);
         if (ImGui::Checkbox(label, &value))
             data[key] = value;
+    }
+
+    static void EditSequenceText(nlohmann::json& data)
+    {
+        auto text = data.value("text", std::string());
+        ImGui::TextUnformatted("Text");
+        if (editorwidgets::Text("##text", text, true, {-1, ImGui::GetTextLineHeightWithSpacing() * 5.0f},
+                                ImGuiInputTextFlags_WordWrap))
+            data["text"] = text;
+
+        const auto style = sequence::TextStyleFromJson(data);
+        const auto& currentFont = sequenceui::FindTextFont(style.font);
+        if (ImGui::BeginCombo("Písmo", currentFont.name))
+        {
+            for (const auto& font : sequenceui::TextFonts)
+            {
+                if (ImGui::Selectable(font.name, &font == &currentFont)) data["font"] = font.id;
+                if (&font == &currentFont) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+        float size = style.fontSize;
+        if (ImGui::SliderFloat("Velikost písma", &size, 12.0f, 120.0f, "%.0f px", ImGuiSliderFlags_AlwaysClamp))
+            data["font_size"] = size;
+
+        float x = style.x * 100.0f;
+        float y = style.y * 100.0f;
+        float width = style.wrapWidth * 100.0f;
+        if (ImGui::SliderFloat("X · střed textu", &x, 0.0f, 100.0f, "%.1f %%", ImGuiSliderFlags_AlwaysClamp))
+            data["x"] = x / 100.0f;
+        if (ImGui::SliderFloat("Y · spodní okraj", &y, 0.0f, 100.0f, "%.1f %%", ImGuiSliderFlags_AlwaysClamp))
+            data["y"] = y / 100.0f;
+        if (ImGui::SliderFloat("Šířka zalomení", &width, 20.0f, 100.0f, "%.0f %%", ImGuiSliderFlags_AlwaysClamp))
+            data["wrap_width"] = width / 100.0f;
     }
 
     static std::vector<std::string> ListSceneIds()
@@ -439,6 +475,11 @@ void Editor::sequenceEditorPreviewChangeRendererMode(const std::string& mode)
 
 bool Editor::loadSequences()
 {
+    m_sequenceMapDrafts.clear();
+    m_sequenceSavedMapMarkers.clear();
+    m_sequenceMapPath.clear();
+    m_sequenceMapView = false;
+    m_sequenceMapSelection = m_sequenceDraggingMarker = -1;
     m_sequenceSceneDrafts.clear();
     m_sequenceSceneDocument = nullptr;
     m_sequenceEditingSceneId.clear();
@@ -487,6 +528,29 @@ std::string Editor::sequencePathForId(const std::string& id) const
 bool Editor::saveSelectedSequence()
 {
     return saveSequenceAt(m_selectedSequenceIndex);
+}
+
+bool Editor::saveSequenceWorkspace()
+{
+    if (!saveSelectedSequence() || !saveSelectedSequenceLayout() || !saveSelectedSequenceSceneMetadata())
+    {
+        m_sequenceEditorDirty = true;
+        return false;
+    }
+    for (const auto& [path, markers] : m_sequenceMapDrafts)
+    {
+        if (markers == m_sequenceSavedMapMarkers.at(path)) continue;
+        std::string error;
+        if (!sequence::SaveMarkersForMap(path, markers, &error))
+        {
+            m_lastIoStatus = error;
+            m_sequenceEditorDirty = true;
+            return false;
+        }
+        m_sequenceSavedMapMarkers[path] = markers;
+        if (path == m_mapPath) m_sequenceMarkers = markers;
+    }
+    return true;
 }
 
 bool Editor::saveSequenceAt(int index)
@@ -645,10 +709,27 @@ void Editor::renderSequenceActionEditor(sequence::ActionDef& action, int actionI
     ImGui::PushID(actionIndex);
     EditString("Type", action.type, 64);
     action.data["type"] = action.type;
+    std::string label = action.data.contains("label") && action.data["label"].is_string()
+        ? action.data["label"].get<std::string>() : std::string();
+    if (editorwidgets::Text("Název akce", label))
+    {
+        if (label.empty()) action.data.erase("label");
+        else action.data["label"] = label;
+    }
     EditJsonFloat("Start delay", action.data, "startDelay", action.startDelay);
     action.startDelay = action.data.value("startDelay", action.startDelay);
-    EditJsonFloat("Duration", action.data, "duration", action.duration);
-    action.duration = action.data.value("duration", action.duration);
+    if (action.type == "play_sfx")
+    {
+        float duration = action.duration;
+        if (ImGui::InputFloat("Duration (s)", &duration))
+            sequence::SetActionDuration(action, duration);
+        ImGui::TextWrapped("0 přehraje celý zvuk jednou. Při kladné délce se zvuk podle potřeby opakuje a po uplynutí času se zastaví. Další akce pokračují současně.");
+    }
+    else
+    {
+        EditJsonFloat("Duration", action.data, "duration", action.duration);
+        action.duration = action.data.value("duration", action.duration);
+    }
     EditJsonBool("Blocking", action.data, "blocking", action.blocking);
     action.blocking = action.data.value("blocking", action.blocking);
 
@@ -687,6 +768,12 @@ void Editor::renderSequenceActionEditor(sequence::ActionDef& action, int actionI
         EditJsonString("Target fallback", action.data, "target_marker");
         EditJsonFloat("Target X", action.data, "x", 0.0f);
         EditJsonFloat("Target Y", action.data, "y", 0.0f);
+        EditJsonBool("Player driven", action.data, "player_driven");
+        if (action.data.value("player_driven", false))
+        {
+            EditJsonString("Walk animation", action.data, "walk_animation");
+            EditJsonString("Idle animation", action.data, "idle_animation");
+        }
         renderSequenceMotionEasing(action.data);
     }
     else if (action.type == "set_actor_animation")
@@ -709,7 +796,7 @@ void Editor::renderSequenceActionEditor(sequence::ActionDef& action, int actionI
     }
     else if (action.type == "show_text")
     {
-        EditJsonString("Text", action.data, "text");
+        EditSequenceText(action.data);
     }
     else if (action.type == "play_music" || action.type == "play_sfx" || action.type == "play_voice")
     {
@@ -727,7 +814,9 @@ void Editor::renderSequenceActionEditor(sequence::ActionDef& action, int actionI
             m_sequenceAudioLibraryOpen = true;
         }
         ImGui::SameLine();
-        if (ImGui::Button("Poslechnout")) auditionSequenceAudio(currentAudio);
+        if (ImGui::Button("Poslechnout"))
+            auditionSequenceAudio(currentAudio, action.data.value("volume", 1.0f),
+                action.type == "play_sfx" ? action.duration : 0.0f);
         if (action.type == "play_music")
         {
             int loops = action.data.value("loops", -1);
@@ -820,16 +909,27 @@ void Editor::renderSequenceActionEditor(sequence::ActionDef& action, int actionI
     {
         EditJsonString("NPC/dialog", action.data, "npc");
     }
+    else if (action.type == "wait_for_player")
+    {
+        std::string marker = action.data.value("marker", "");
+        if (DrawStringCombo("Destination", marker, selectedSequenceMarkerIds()))
+            action.data["marker"] = marker;
+        EditJsonString("Marker fallback", action.data, "marker");
+        EditJsonFloat("Radius", action.data, "radius", 24.0f);
+    }
     else if (action.type == "change_renderer_mode")
     {
         EditJsonString("Mode", action.data, "mode");
     }
 
     const bool supportsMarker = action.type == "camera_move" || action.type == "set_camera" ||
-        action.type == "move_actor" || action.type == "spawn_actor" || action.type == "teleport_player";
+        action.type == "move_actor" || action.type == "spawn_actor" || action.type == "teleport_player" ||
+        action.type == "wait_for_player";
     ImGui::BeginDisabled(!supportsMarker);
     if (ImGui::Button("Pick target in preview"))
     {
+        stopSequencePreview();
+        m_sequenceMarkerTool = 0;
         const std::string existing = action.data.value("target_marker", action.data.value("marker", ""));
         std::strncpy(m_sequenceMarkerId, existing.empty() ? "marker" : existing.c_str(), sizeof(m_sequenceMarkerId) - 1);
         m_sequenceMarkerId[sizeof(m_sequenceMarkerId) - 1] = '\0';
@@ -1105,11 +1205,8 @@ void Editor::renderSequenceEditorContents()
         }
 
         ImGui::Separator();
-        auto* editedAction = &node.actions[m_selectedSequenceActionIndex];
-        if (m_sequenceTimelineSequence == m_selectedSequenceIndex && m_sequenceTimelineNode == m_selectedSequenceNodeIndex &&
-            !m_sequenceTimelineSelection.empty() && m_sequenceTimelineSelection.front() == m_selectedSequenceActionIndex)
-            if (auto* child = sequence::FindTimelineAction(node, m_sequenceTimelineSelection)) editedAction = child;
-        renderSequenceActionEditor(*editedAction, m_selectedSequenceActionIndex);
+        if (auto* action = selectedSequenceAction(node))
+            renderSequenceActionEditor(*action, m_selectedSequenceActionIndex);
     }
 
     ImGui::Columns(1);
@@ -1141,7 +1238,10 @@ bool Editor::playSelectedSequencePreview(bool fromSelectedNode)
 
     m_sequencePreviewCampaign = std::make_unique<Campaign>();
     if (!m_sequencePreviewCampaign->init(m_window, m_renderer) ||
-        !m_sequencePreviewCampaign->startSequencePreview(seq, nodeId, selectedSequenceSceneId(), -1.0f, sequencePreviewSceneDocument(), sequenceSceneDrafts()))
+        (fromSelectedNode && m_sequenceMapView && m_sequencePreviewCampaign->currentMapPath() != m_sequenceMapPath &&
+            !m_sequencePreviewCampaign->loadMap(m_sequenceMapPath, "")) ||
+        !m_sequencePreviewCampaign->startSequencePreview(seq, nodeId, m_sequenceMapView ? "" : selectedSequenceSceneId(),
+            -1.0f, sequencePreviewSceneDocument(), sequenceSceneDrafts(), m_sequenceMapDrafts))
     {
         stopSequencePreview();
         m_lastIoStatus = "Cannot start sequence preview: " + seq.id;
@@ -1353,6 +1453,12 @@ std::vector<std::string> Editor::selectedSequencePropIds() const
 std::vector<std::string> Editor::selectedSequenceMarkerIds() const
 {
     std::vector<std::string> ids;
+    if (m_sequenceMapView)
+    {
+        for (const auto& marker : m_sequenceMapDrafts.at(m_sequenceMapPath)) ids.push_back(marker.id);
+        std::sort(ids.begin(), ids.end());
+        return ids;
+    }
     for (const auto& marker : m_sequenceSceneMarkers)
         ids.push_back(marker.id);
     for (const auto& marker : m_sequenceMarkers)
@@ -1517,7 +1623,11 @@ void Editor::validateSelectedSequence()
     if (seq.start.empty() || findSequenceNodeIndexById(seq, seq.start) < 0)
         addIssue(SequenceValidationIssue::Severity::Error, "Missing start node: " + seq.start, -1, -1);
 
-    const auto markerIds = selectedSequenceMarkerIds();
+    std::unordered_set<std::string> markerIds;
+    for (const auto& marker : m_sequenceSceneMarkers) markerIds.insert(marker.id);
+    for (const auto& marker : m_sequenceMarkers) markerIds.insert(marker.id);
+    for (const auto& [path, markers] : m_sequenceMapDrafts)
+        for (const auto& marker : markers) markerIds.insert(marker.id);
     for (int n = 0; n < (int)seq.nodes.size(); ++n)
     {
         const auto& node = seq.nodes[n];
@@ -1534,7 +1644,7 @@ void Editor::validateSelectedSequence()
             if (!sequence::IsKnownActionType(action.type))
                 addIssue(SequenceValidationIssue::Severity::Warning, node.id + " / action " + std::to_string(a + 1) + ": Unknown action type " + action.type, n, a);
             const std::string marker = action.data.value("target_marker", action.data.value("marker", std::string()));
-            if (!marker.empty() && !ContainsId(markerIds, marker))
+            if (!marker.empty() && !markerIds.contains(marker))
                 addIssue(SequenceValidationIssue::Severity::Warning, node.id + " / action " + std::to_string(a + 1) + ": Unknown marker " + marker, n, a);
             if (action.type == "load_scene")
             {
@@ -1616,11 +1726,7 @@ void Editor::handleSequenceEditorShortcuts()
 
     const bool ctrl = io.KeyCtrl;
     if (ctrl && ImGui::IsKeyPressed(ImGuiKey_S))
-    {
-        saveSelectedSequence();
-        saveSelectedSequenceLayout();
-        saveSelectedSequenceSceneMetadata();
-    }
+        saveSequenceWorkspace();
     if (ctrl && ImGui::IsKeyPressed(ImGuiKey_Z))
     {
         undoLastStep();
@@ -1869,11 +1975,7 @@ void Editor::renderSequenceEditorToolbar()
     }
     ImGui::SameLine();
     if (ImGui::Button("Save"))
-    {
-        saveSelectedSequence();
-        saveSelectedSequenceLayout();
-        saveSelectedSequenceSceneMetadata();
-    }
+        saveSequenceWorkspace();
     ImGui::SameLine();
     if (ImGui::Button("Reload"))
     {
@@ -1889,7 +1991,7 @@ void Editor::renderSequenceEditorToolbar()
     }
     ImGui::SameLine();
     const std::string sceneId = selectedSequenceSceneId();
-    ImGui::BeginDisabled(sceneId.empty());
+    ImGui::BeginDisabled(m_sequenceMapView || sceneId.empty());
     if (ImGui::Button("Edit scene"))
     {
         if (isSequenceImageScene())
@@ -1954,11 +2056,8 @@ void Editor::renderSequenceEditorToolbar()
     if (ImGui::BeginPopupModal("Unsaved sequence changes", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::TextUnformatted("Save sequence changes before closing?");
-        if (ImGui::Button("Save and close"))
+        if (ImGui::Button("Save and close") && saveSequenceWorkspace())
         {
-            saveSelectedSequence();
-            saveSelectedSequenceLayout();
-            saveSelectedSequenceSceneMetadata();
             m_sequenceEditorOpen = false;
             ImGui::CloseCurrentPopup();
         }
@@ -2015,8 +2114,12 @@ void Editor::renderSequenceBrowser()
     }
 
     ImGui::Separator();
-    renderSequenceMarkerBrowser();
-    renderSequenceEntityBrowser();
+    if (m_sequenceMapView) renderSequenceMapBrowser();
+    else
+    {
+        renderSequenceMarkerBrowser();
+        renderSequenceEntityBrowser();
+    }
     ImGui::Separator();
     ImGui::TextUnformatted("Nodes");
     if (m_selectedSequenceIndex < 0 || m_selectedSequenceIndex >= (int)m_sequences.size())
@@ -2037,19 +2140,40 @@ void Editor::renderSequenceScenePreview()
 {
     const float graphH = std::clamp(ImGui::GetContentRegionAvail().y * 0.28f, 90.0f, 176.0f);
     ImGui::BeginChild("CinematicScenePreview", ImVec2(0, -graphH - ImGui::GetStyle().ItemSpacing.y), true);
-    renderSequenceSceneSelector();
-    if (isSequenceImageScene()) renderSequenceImageTools();
-    else renderSequenceMarkerTools();
+    if (ImGui::RadioButton("Scéna##view", !m_sequenceMapView) && m_sequenceMapView)
+    {
+        stopSequencePreview();
+        m_sequenceMapView = m_sequencePickMarkerMode = false;
+        if (m_sequenceSelectionKind == SequenceEditorSelectionKind::MapMarker)
+            m_sequenceSelectionKind = SequenceEditorSelectionKind::Node;
+        m_sequenceMarkerTool = 0;
+        m_sequenceDraggingMarker = -1;
+    }
+    ImGui::SameLine();
+    if (ImGui::RadioButton("2D mapa", m_sequenceMapView) && !m_sequenceMapView && !openSequenceMap())
+        ImGui::OpenPopup("Chyba mapy");
+    if (ImGui::BeginPopup("Chyba mapy"))
+    {
+        ImGui::TextWrapped("%s", m_lastIoStatus.c_str());
+        ImGui::EndPopup();
+    }
+    if (m_sequenceMapView) renderSequenceMapTools();
+    else
+    {
+        renderSequenceSceneSelector();
+        if (isSequenceImageScene()) renderSequenceImageTools();
+        else renderSequenceMarkerTools();
+    }
     ImVec2 pos = ImGui::GetCursorScreenPos();
     ImVec2 size = ImGui::GetContentRegionAvail();
     size.y = std::max(80.0f, size.y);
     ImDrawList* draw = ImGui::GetWindowDrawList();
     draw->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y), IM_COL32(18, 20, 22, 255));
 
-    if (!m_sequencePreviewCampaign && !m_sequencePreviewSceneLoaded)
+    if (!m_sequenceMapView && !m_sequencePreviewCampaign && !m_sequencePreviewSceneLoaded)
         loadSequencePreviewSceneForSelection();
 
-    if ((m_sequencePreviewCampaign || m_sequencePreviewSceneLoaded) && m_renderer)
+    if ((m_sequenceMapView || m_sequencePreviewCampaign || m_sequencePreviewSceneLoaded) && m_renderer)
     {
         const int width = std::max(1, static_cast<int>(size.x));
         const int height = std::max(1, static_cast<int>(size.y));
@@ -2083,6 +2207,8 @@ void Editor::renderSequenceScenePreview()
             SDL_RenderClear(m_renderer);
             if (m_sequencePreviewCampaign)
                 m_sequencePreviewCampaign->render();
+            else if (m_sequenceMapView)
+                renderSequenceMapTerrain(size);
             else
                 m_sequencePreviewScene.render();
             SDL_SetRenderTarget(m_renderer, oldTarget);
@@ -2109,23 +2235,50 @@ void Editor::renderSequenceScenePreview()
         const std::string label = status.sequenceId + " / " + status.nodeId +
             (status.completed ? "  Finished" : (status.paused ? "  Paused" : "  Playing"));
         draw->AddText(ImVec2(pos.x + 10, pos.y + size.y - 22), IM_COL32(255, 220, 140, 255), label.c_str());
-        const auto& text = m_sequencePreviewCampaign->sequenceText();
-        if (!text.empty())
-        {
-            const float x = pos.x + std::max(4.0f, (size.x - ImGui::CalcTextSize(text.c_str()).x) * 0.5f);
-            const float y = pos.y + size.y * 0.16f;
-            draw->AddText(ImVec2(x + 1, y + 1), IM_COL32(0, 0, 0, 255), text.c_str());
-            draw->AddText(ImVec2(x, y), IM_COL32(245, 238, 220, 255), text.c_str());
-        }
+        m_sequencePreviewCampaign->renderSequenceText(*draw, pos, size);
         ImGui::Dummy(size);
         ImGui::EndChild();
         return;
     }
 
-    if (isSequenceImageScene()) renderSequenceImageViewport(pos, size);
+    if (m_sequenceMapView) renderSequenceMapViewport(pos, size);
+    else if (isSequenceImageScene()) renderSequenceImageViewport(pos, size);
     else renderSequenceMarkerViewport(pos, size);
+    renderSelectedSequenceText(*draw, pos, size);
 
     ImGui::EndChild();
+}
+
+sequence::ActionDef* Editor::selectedSequenceAction(sequence::NodeDef& node)
+{
+    if (m_selectedSequenceActionIndex < 0 || m_selectedSequenceActionIndex >= static_cast<int>(node.actions.size()))
+        return nullptr;
+    if (m_sequenceTimelineSequence == m_selectedSequenceIndex && m_sequenceTimelineNode == m_selectedSequenceNodeIndex &&
+        !m_sequenceTimelineSelection.empty() && m_sequenceTimelineSelection.front() == m_selectedSequenceActionIndex)
+    {
+        if (auto* child = sequence::FindTimelineAction(node, m_sequenceTimelineSelection)) return child;
+    }
+    return &node.actions[m_selectedSequenceActionIndex];
+}
+
+void Editor::renderSelectedSequenceText(ImDrawList& draw, ImVec2 position, ImVec2 size)
+{
+    if (m_sequenceSelectionKind != SequenceEditorSelectionKind::Action || m_selectedSequenceIndex < 0 ||
+        m_selectedSequenceIndex >= static_cast<int>(m_sequences.size())) return;
+    auto& nodes = m_sequences[m_selectedSequenceIndex].nodes;
+    if (m_selectedSequenceNodeIndex < 0 || m_selectedSequenceNodeIndex >= static_cast<int>(nodes.size())) return;
+    const auto* action = selectedSequenceAction(nodes[m_selectedSequenceNodeIndex]);
+    if (!action || action->type != "show_text") return;
+
+    if (!m_sequenceMapView && isSequenceImageScene())
+    {
+        const auto image = m_sequencePreviewScene.imageViewport(size.x, size.y);
+        position.x += image.x;
+        position.y += image.y;
+        size = {image.w, image.h};
+    }
+    sequenceui::DrawSequenceText(draw, position, size, action->data.value("text", std::string()),
+                                sequence::TextStyleFromJson(action->data));
 }
 
 void Editor::renderSequenceNodeGraph()
@@ -2270,14 +2423,42 @@ void Editor::renderSequenceInspector()
         return;
 
     auto& seq = m_sequences[m_selectedSequenceIndex];
-    if (ImGui::Button("Přidat marker do scény"))
+    if (ImGui::Button(m_sequenceMapView ? "Přidat bod na mapu" : "Přidat marker do scény"))
     {
         stopSequencePreview();
+        m_sequencePickMarkerMode = false;
         m_sequenceMarkerTool = 1;
     }
-    ImGui::SameLine();
-    if (ImGui::Button("Reload preview")) refreshSequenceScenePreview();
+    if (!m_sequenceMapView)
+    {
+        ImGui::SameLine();
+        if (ImGui::Button("Reload preview")) refreshSequenceScenePreview();
+    }
 
+    if (m_sequenceMapView && m_sequenceSelectionKind == SequenceEditorSelectionKind::MapMarker)
+    {
+        auto& markers = m_sequenceMapDrafts.at(m_sequenceMapPath);
+        if (m_sequenceMapSelection >= 0 && m_sequenceMapSelection < int(markers.size()))
+        {
+            auto& marker = markers[m_sequenceMapSelection];
+            ImGui::TextWrapped("Bod mapy: %s", marker.id.c_str());
+            float xy[] = {marker.x, marker.y};
+            if (ImGui::InputFloat2("X / Y", xy, "%.2f") && std::isfinite(xy[0]) && std::isfinite(xy[1]))
+            {
+                stopSequencePreview();
+                markSequenceDirty("edit map marker");
+                marker.x = std::clamp(xy[0], 0.f, float(m_sequenceMap.width() * m_sequenceMap.tileSize()));
+                marker.y = std::clamp(xy[1], 0.f, float(m_sequenceMap.height() * m_sequenceMap.tileSize()));
+            }
+            if (ImGui::Button("Zaměřit bod")) selectSequenceMapMarker(m_sequenceMapSelection, true);
+        }
+        else ImGui::TextWrapped("Vyberte bod v seznamu nebo ho přetáhněte na mapě.");
+        ImGui::TextWrapped("Body jsou společné pro všechny sekvence na této mapě. Ctrl+S uloží změny.");
+        ImGui::TextWrapped("%s", m_lastIoStatus.c_str());
+        if (m_selectedSequenceNodeIndex >= 0 && m_selectedSequenceNodeIndex < int(seq.nodes.size()))
+            renderSequenceActionList(seq.nodes[m_selectedSequenceNodeIndex]);
+        return;
+    }
     if (m_sequenceSelectionKind == SequenceEditorSelectionKind::Scene)
     {
         renderSequenceImageSceneInspector();
@@ -2360,11 +2541,8 @@ void Editor::renderSequenceInspector()
         ImGui::TextUnformatted("Action");
         EditorUndoState before = captureUndoState("edit sequence action");
         std::string beforeJson = sequence::SequenceToJson(seq).dump();
-        auto* editedAction = &node.actions[m_selectedSequenceActionIndex];
-        if (m_sequenceTimelineSequence == m_selectedSequenceIndex && m_sequenceTimelineNode == m_selectedSequenceNodeIndex &&
-            !m_sequenceTimelineSelection.empty() && m_sequenceTimelineSelection.front() == m_selectedSequenceActionIndex)
-            if (auto* child = sequence::FindTimelineAction(node, m_sequenceTimelineSelection)) editedAction = child;
-        renderSequenceActionEditor(*editedAction, m_selectedSequenceActionIndex);
+        if (auto* action = selectedSequenceAction(node))
+            renderSequenceActionEditor(*action, m_selectedSequenceActionIndex);
         if (beforeJson != sequence::SequenceToJson(seq).dump())
         {
             m_undoStack.push_back(std::move(before));
@@ -2419,6 +2597,7 @@ void Editor::renderSequenceActionList(sequence::NodeDef& node)
             {
                 m_selectedSequenceActionIndex = i;
                 m_sequenceSelectionKind = SequenceEditorSelectionKind::Action;
+                m_sequenceTimelineSelection.clear();
             }
             if (ImGui::BeginDragDropSource())
             {

@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include "JsonUtils.h"
 #include "PathUtils.h"
 #include <algorithm>
 #include <cmath>
@@ -57,7 +58,7 @@ std::unordered_map<std::string, Json> Editor::sequenceSceneDrafts() const
 void Editor::renderSequenceSceneSelector()
 {
     const auto selected = selectedSequenceSceneId();
-    ImGui::SetNextItemWidth(std::max(120.f, ImGui::GetContentRegionAvail().x - 230));
+    ImGui::SetNextItemWidth(std::max(120.f, ImGui::GetContentRegionAvail().x - 250));
     if (ImGui::BeginCombo("Scéna", selected.empty() ? "Vyberte scénu" : selected.c_str()))
     {
         std::vector<std::string> ids;
@@ -77,6 +78,39 @@ void Editor::renderSequenceSceneSelector()
     }
     ImGui::SameLine();
     if (ImGui::Button("+ 2D scéna")) ImGui::OpenPopup("NewImageScene");
+    ImGui::SameLine();
+    ImGui::BeginDisabled(selected.empty() || selected != m_sequenceEditingSceneId || !m_sequenceSceneDocument.is_object());
+    if (ImGui::Button("Duplikovat scénu"))
+    {
+        const auto scenes = pathutils::AssetsDir() / "sequences" / "scenes";
+        const auto interiors = pathutils::DataDir() / "interiors";
+        const auto base = std::filesystem::path(selected).stem().string();
+        const std::string id = isSequenceImageScene() ? jsonutils::NextCopyId(base, {scenes})
+                                                      : jsonutils::NextCopyId(base, {scenes, interiors});
+        const auto path = scenes / (id + ".json");
+        std::string error;
+        if (m_sequencePreviewScene.saveSceneCopy(sequencePreviewSceneDocument(), path, interiors, error))
+        {
+            if (loadSequenceSceneMetadata(id))
+            {
+                refreshSequenceScenePreview();
+                if (m_sequencePreviewSceneLoaded) m_lastIoStatus = "Scéna zkopírována: " + id;
+                m_sequenceSelectionKind = SequenceEditorSelectionKind::Scene;
+            }
+        }
+        else
+        {
+            m_lastIoStatus = "Nelze zkopírovat scénu: " + error;
+            ImGui::OpenPopup("SequenceSceneCopyError");
+        }
+    }
+    ImGui::EndDisabled();
+    if (ImGui::BeginPopup("SequenceSceneCopyError"))
+    {
+        ImGui::TextWrapped("%s", m_lastIoStatus.c_str());
+        if (ImGui::Button("Zavřít")) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
     if (ImGui::BeginPopup("NewImageScene"))
     {
         ImGui::TextUnformatted("Nová obrázková scéna");
@@ -112,14 +146,22 @@ void Editor::renderSequenceSceneSelector()
 
 void Editor::renderSequenceImageTools()
 {
+    if (m_sequencePreviewCampaign)
+    {
+        if (ImGui::Button("Upravit body a vrstvy")) stopSequencePreview();
+        return;
+    }
     if (ImGui::Button("Pozadí / plátno")) m_sequenceSelectionKind = SequenceEditorSelectionKind::Scene;
     ImGui::SameLine();
     if (ImGui::Button("+ Objekt")) addSequenceImageLayer("image");
     ImGui::SameLine();
     if (ImGui::Button("+ Text")) addSequenceImageLayer("text");
     ImGui::SameLine();
-    if (ImGui::Button("+ Bod")) { stopSequencePreview(); m_sequenceMarkerTool = 1; }
-    ImGui::TextDisabled(m_sequenceMarkerTool ? "Kliknutím do obrázku vložíte bod. Esc zruší vkládání." : "Pozice a rozměry v pixelech. Vrstvy posunete myší.");
+    if (ImGui::Button("+ Bod")) { m_sequencePickMarkerMode = false; m_sequenceMarkerTool = 1; }
+    if (m_sequencePickSequenceIndex != m_selectedSequenceIndex || m_sequencePickNodeIndex != m_selectedSequenceNodeIndex)
+        m_sequencePickMarkerMode = false;
+    if (m_sequencePickMarkerMode) ImGui::TextDisabled("Vyberte existující bod nebo kliknutím do obrázku vytvořte nový.");
+    else ImGui::TextDisabled(m_sequenceMarkerTool ? "Kliknutím do obrázku vložíte bod. Esc zruší vkládání." : "Body i vrstvy přesunete tažením levým tlačítkem.");
 }
 
 void Editor::renderSequenceImageSceneInspector()
@@ -295,7 +337,7 @@ void Editor::renderSequenceImageLayerInspector(bool prop, int index)
 
 void Editor::renderSequenceImageViewport(ImVec2 pos, ImVec2 size)
 {
-    ImGui::InvisibleButton("ImageSceneCanvas", size);
+    ImGui::InvisibleButton("ImageSceneCanvas", size, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
     if (!m_sequencePreviewSceneLoaded) return;
     const auto fit = m_sequencePreviewScene.imageViewport(size.x, size.y);
     const float zoom = fit.w / m_sequencePreviewScene.imageCanvasSize().x;
@@ -303,25 +345,14 @@ void Editor::renderSequenceImageViewport(ImVec2 pos, ImVec2 size)
     const auto mouse = ImGui::GetIO().MousePos;
     const ImVec2 point{(mouse.x - origin.x) / zoom, (mouse.y - origin.y) / zoom};
     const bool inside = mouse.x >= origin.x && mouse.y >= origin.y && mouse.x < origin.x + fit.w && mouse.y < origin.y + fit.h;
-    if (ImGui::IsItemHovered() && inside && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    const auto canvas = m_sequencePreviewScene.imageCanvasSize();
+    auto* canvasDraw = ImGui::GetWindowDrawList();
+    canvasDraw->PushClipRect(pos, {pos.x + size.x, pos.y + size.y}, true);
+    const bool pickedPoint = handleSequencePointInput(origin, zoom, {canvas.x, canvas.y});
+    canvasDraw->PopClipRect();
+    if (!pickedPoint && ImGui::IsItemHovered() && inside && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
     {
-        if (m_sequenceMarkerTool || m_sequencePickMarkerMode)
-        {
-            createSequenceMarker({point.x, point.y, 0}, false);
-            return;
-        }
         bool picked = false;
-        for (int i = int(m_sequenceSceneMarkers.size()) - 1; i >= 0; --i)
-        {
-            const auto& marker = m_sequenceSceneMarkers[i];
-            const float dx = (point.x - marker.x) * zoom, dy = (point.y - marker.y) * zoom;
-            if (dx*dx + dy*dy > 81) continue;
-            m_selectedSequenceMarkerIndex = i;
-            m_sequenceSelectionKind = SequenceEditorSelectionKind::Marker;
-            m_sequenceDraggingMarker = i; m_sequenceMarkerDragChanged = false;
-            picked = true;
-            break;
-        }
         auto order = m_sequencePreviewScene.imageLayerOrder();
         for (auto it = order.rbegin(); it != order.rend() && !picked; ++it)
         {
@@ -353,27 +384,6 @@ void Editor::renderSequenceImageViewport(ImVec2 pos, ImVec2 size)
         }
         if (!picked) m_sequenceSelectionKind = SequenceEditorSelectionKind::Scene;
     }
-    if (m_sequenceDraggingMarker >= 0)
-    {
-        if (!ImGui::IsMouseDown(ImGuiMouseButton_Left) || m_sequenceDraggingMarker >= int(m_sequenceSceneMarkers.size())) m_sequenceDraggingMarker = -1;
-        else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-        {
-            if (!m_sequenceMarkerDragChanged) { markSequenceDirty("move image scene marker"); m_sequenceMarkerDragChanged = true; }
-            auto& marker = m_sequenceSceneMarkers[m_sequenceDraggingMarker];
-            marker.x = point.x; marker.y = point.y;
-            syncSequenceMarkerScene();
-        }
-    }
-    auto* canvasDraw = ImGui::GetWindowDrawList();
-    canvasDraw->PushClipRect(origin, {origin.x + fit.w, origin.y + fit.h}, true);
-    for (int i = 0; i < int(m_sequenceSceneMarkers.size()); ++i)
-    {
-        const auto& marker = m_sequenceSceneMarkers[i];
-        const ImVec2 screen{origin.x + marker.x * zoom, origin.y + marker.y * zoom};
-        canvasDraw->AddCircleFilled(screen, 5, i == m_selectedSequenceMarkerIndex ? IM_COL32(255,210,90,255) : IM_COL32(80,220,255,255));
-        canvasDraw->AddText({screen.x + 8, screen.y - 6}, IM_COL32(255,255,255,255), marker.id.c_str());
-    }
-    canvasDraw->PopClipRect();
     if (m_sequenceDraggingImageLayer >= 0)
     {
         const char* key = m_sequenceImageDragProp ? "props" : "actors";
@@ -400,4 +410,113 @@ void Editor::renderSequenceImageViewport(ImVec2 pos, ImVec2 size)
             {origin.x + (bounds.x + bounds.w)*zoom, origin.y + (bounds.y + bounds.h)*zoom}, IM_COL32(255,210,90,255), 0, 0, 2);
         draw->PopClipRect();
     }
+}
+
+// Both 2D views use screen-space picking, even when their world coordinates are very different.
+bool Editor::handleSequencePointInput(ImVec2 origin, float zoom, ImVec2 extent)
+{
+    auto& markers = m_sequenceMapView ? m_sequenceMapDrafts.at(m_sequenceMapPath) : m_sequenceSceneMarkers;
+    int& selected = m_sequenceMapView ? m_sequenceMapSelection : m_selectedSequenceMarkerIndex;
+    const auto mouse = ImGui::GetMousePos();
+    const ImVec2 local{(mouse.x - origin.x) / zoom, (mouse.y - origin.y) / zoom};
+    const bool hovered = ImGui::IsItemHovered();
+    const bool inside = local.x >= 0 && local.x <= extent.x && local.y >= 0 && local.y <= extent.y;
+    if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+    {
+        m_sequencePickMarkerMode = false;
+        m_sequenceMarkerTool = 0;
+    }
+    auto screen = [&](const sequence::SequenceMarker& marker) {
+        return ImVec2{origin.x + marker.x * zoom, origin.y + marker.y * zoom};
+    };
+    int hit = -1;
+    float best = 12 * 12;
+    if (hovered)
+        for (int i = 0; i < int(markers.size()); ++i)
+        {
+            const auto p = screen(markers[i]);
+            const float d = (mouse.x - p.x) * (mouse.x - p.x) + (mouse.y - p.y) * (mouse.y - p.y);
+            if (d < best || (d == best && i == selected)) { best = d; hit = i; }
+        }
+    bool consumed = false;
+    if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        if (hit >= 0 && !m_sequenceMarkerTool)
+        {
+            const bool picking = m_sequencePickMarkerMode;
+            if (m_sequenceMapView) selectSequenceMapMarker(hit, false);
+            else
+            {
+                selected = hit;
+                if (picking) assignSequenceMarkerToAction(markers[hit].id);
+                else m_sequenceSelectionKind = SequenceEditorSelectionKind::Marker;
+            }
+            if (!picking)
+            {
+                m_sequenceDraggingMarker = hit;
+                m_sequenceMarkerDragStart = markers[hit];
+                m_sequenceMarkerDragMouse = mouse;
+                m_sequenceMarkerDragChanged = false;
+            }
+            consumed = true;
+        }
+        else if (inside && (m_sequenceMarkerTool || m_sequencePickMarkerMode))
+        {
+            if (m_sequenceMapView)
+            {
+                markSequenceDirty("add map marker");
+                sequence::SequenceMarker point;
+                point.id = sequence::UniqueMarkerId(markers, m_sequenceMarkerId);
+                point.x = local.x;
+                point.y = local.y;
+                markers.push_back(point);
+                selected = int(markers.size()) - 1;
+                if (m_sequencePickMarkerMode) assignSequenceMarkerToAction(point.id, false);
+                else m_sequenceSelectionKind = SequenceEditorSelectionKind::MapMarker;
+                m_sequenceMarkerTool = 0;
+            }
+            else createSequenceMarker({local.x, local.y, 0}, false);
+            consumed = true;
+        }
+    }
+
+    if (m_sequenceDraggingMarker >= int(markers.size()) || !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+        m_sequenceDraggingMarker = -1;
+    if (m_sequenceDraggingMarker >= 0 && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+    {
+        auto& marker = markers[m_sequenceDraggingMarker];
+        const float x = std::clamp(m_sequenceMarkerDragStart.x + (mouse.x - m_sequenceMarkerDragMouse.x) / zoom, 0.f, extent.x);
+        const float y = std::clamp(m_sequenceMarkerDragStart.y + (mouse.y - m_sequenceMarkerDragMouse.y) / zoom, 0.f, extent.y);
+        if (x != marker.x || y != marker.y)
+        {
+            if (!m_sequenceMarkerDragChanged)
+            {
+                markSequenceDirty(m_sequenceMapView ? "move map marker" : "move image scene marker");
+                m_sequenceMarkerDragChanged = true;
+            }
+            marker.x = x;
+            marker.y = y;
+            if (!m_sequenceMapView) syncSequenceMarkerScene();
+        }
+    }
+
+    const int focus = m_sequenceDraggingMarker >= 0 ? m_sequenceDraggingMarker : hit;
+    if (focus >= 0) ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+    auto* draw = ImGui::GetWindowDrawList();
+    for (int i = 0; i < int(markers.size()); ++i)
+    {
+        const auto p = screen(markers[i]);
+        const bool active = i == selected || i == focus;
+        draw->AddCircleFilled(p, 7, IM_COL32(12, 24, 32, 220));
+        draw->AddCircleFilled(p, 5, active ? IM_COL32(255, 210, 90, 255) : IM_COL32(80, 220, 255, 255));
+        if (active) draw->AddCircle(p, 10, IM_COL32(255, 220, 120, 255));
+        if (focus < 0 && (!m_sequenceMapView || i == selected))
+        {
+            draw->AddText({p.x + 10, p.y - 7}, IM_COL32(0, 0, 0, 255), markers[i].id.c_str());
+            draw->AddText({p.x + 9, p.y - 8}, IM_COL32(255, 255, 255, 255), markers[i].id.c_str());
+        }
+    }
+    if (focus >= 0)
+        ImGui::SetTooltip("%s   X %.1f   Y %.1f", markers[focus].id.c_str(), markers[focus].x, markers[focus].y);
+    return consumed;
 }

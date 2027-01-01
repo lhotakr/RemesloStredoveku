@@ -1,4 +1,5 @@
 #pragma once
+#include "QuestDefinition.h"
 #include <SDL.h>
 #include <unordered_map>
 
@@ -204,6 +205,7 @@ struct EditorUndoState
     std::vector<EditorForageSpawn> forageSpawns;
     std::vector<sequence::SequenceDefinition> sequences;
     std::vector<sequence::SequenceMarker> sequenceMarkers;
+    sequence::MapMarkerSets sequenceMapDrafts;
     std::vector<sequence::SequenceMarker> sequenceSceneMarkers;
     std::unordered_map<std::string, ImVec2> sequenceGraphLayout;
     nlohmann::json sequenceSceneDocument;
@@ -223,15 +225,7 @@ struct EditorUndoState
     std::string label;
 };
 
-struct EditorQuestDef
-{
-    std::string id;
-    std::string title;
-    std::string description;
-    std::string startedFlag;
-    std::string readyFlag;
-    std::string doneFlag;
-};
+using EditorQuestDef = quest::Definition;
 
 class Editor
 {
@@ -362,6 +356,7 @@ private:
 
     bool saveNpcsForMap(const std::string& mapPath);
     bool loadNpcsForMap(const std::string& mapPath);
+    bool readNpcSpawns(const std::string& mapPath, std::vector<NpcSpawn>& spawns);
 
     NpcSpawn* findNpcAt(int tileX, int tileY);
     const NpcSpawn* findNpcAt(int tileX, int tileY) const;
@@ -515,6 +510,7 @@ private:
     bool m_renderMapOutsideMapTab = true;
     bool m_editorWorkspaceMaximized = false;
     bool m_selectMapTab = false;
+    bool m_selectDialogsTab = false;
     float m_uiFontScale = 0.70f;
 
 private:
@@ -534,6 +530,7 @@ private:
     uint16_t m_brushTile = 1;
     int m_brushSize = 1;
     bool m_randomizeVariants = true;
+    int m_fieldVariant = 0;
 
     bool m_compositeBrush = false;
     bool m_compositeGhost = true;
@@ -587,6 +584,14 @@ private:
     bool loadQuests();
     bool saveQuests();
     void renderQuestEditor();
+    void renderQuestGoal(EditorQuestDef& quest);
+    void renderQuestDialogueLinks(const EditorQuestDef& quest);
+    void selectDialog(int index);
+    void selectDialogNode(int index);
+    std::string m_questPreviewPath;
+    std::vector<NpcSpawn> m_questPreviewNpcs;
+    TileMap m_questPreviewMap{1, 1, 32};
+    char m_questObjectFilter[96] = "";
     int findQuestIndexById(const std::string& questId) const;
     bool questIdDuplicate(const std::string& questId, int ignoreIndex = -1) const;
 
@@ -609,6 +614,7 @@ private:
         Node,
         Action,
         Marker,
+        MapMarker,
         Actor,
         Prop,
         Scene
@@ -637,6 +643,13 @@ private:
     std::vector<sequence::SequenceDefinition> m_sequences;
     std::vector<std::string> m_sequencePaths;
     std::vector<sequence::SequenceMarker> m_sequenceMarkers;
+    sequence::MapMarkerSets m_sequenceMapDrafts, m_sequenceSavedMapMarkers;
+    TileMap m_sequenceMap{1, 1, 32};
+    std::string m_sequenceMapPath;
+    bool m_sequenceMapView = false, m_sequenceMapFit = false;
+    ImVec2 m_sequenceMapCenter{};
+    float m_sequenceMapZoom = 1.0f;
+    int m_sequenceMapSelection = -1;
     std::vector<sequence::SequenceMarker> m_sequenceSceneMarkers;
     nlohmann::json m_sequenceSceneDocument;
     std::unordered_map<std::string, nlohmann::json> m_sequenceSceneDrafts;
@@ -743,8 +756,18 @@ private:
     bool saveSequenceAt(int index);
     bool loadSequenceMarkersForMap(const std::string& mapPath);
     bool saveSequenceMarkersForMap(const std::string& mapPath);
+    bool openSequenceMap(const std::string& map = {});
+    bool saveSequenceWorkspace();
+    void renderSequenceMapTools();
+    void renderSequenceMapBrowser();
+    void renderSequenceMapTerrain(ImVec2 size);
+    void renderSequenceMapViewport(ImVec2 pos, ImVec2 size);
+    void selectSequenceMapMarker(int index, bool center);
+    bool handleSequencePointInput(ImVec2 origin, float zoom, ImVec2 extent);
     void renderSequenceValidation(const sequence::SequenceDefinition& seq) const;
     void renderSequenceActionEditor(sequence::ActionDef& action, int actionIndex);
+    sequence::ActionDef* selectedSequenceAction(sequence::NodeDef& node);
+    void renderSelectedSequenceText(ImDrawList& draw, ImVec2 position, ImVec2 size);
     void renderSequenceEditorWorkspace();
     void renderSequenceEditorToolbar();
     void renderSequenceBrowser();
@@ -784,7 +807,7 @@ private:
     void insertSequenceMotion(sequence::ActionDef action);
     void renderSequenceAudioLibrary();
     bool importSequenceAudio(const std::string& path);
-    void auditionSequenceAudio(const std::string& path, float volume = 1.0f);
+    void auditionSequenceAudio(const std::string& path, float volume = 1.0f, float durationSeconds = 0.0f);
     void renderSequenceAudioAction(sequence::ActionDef& action);
     void insertSequenceAudio(const std::string& path, const std::string& type);
     void seekSequencePreview(float time);

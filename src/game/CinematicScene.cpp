@@ -104,6 +104,34 @@ void CinematicScene::clear()
     m_cameraShakePhase = 0;
 }
 
+bool CinematicScene::saveSceneCopy(json document, const fs::path& path,
+                                  const fs::path& interiorsDirectory, std::string& error) const
+{
+    if (!document.is_object())
+    {
+        error = "Scene must contain a JSON object.";
+        return false;
+    }
+
+    const std::string id = path.stem().string();
+    document["id"] = id;
+    if (document.value("type", std::string()) == "image_2d")
+        return jsonutils::CreateJsonFile(path, document, error);
+
+    const auto source = document.value("interior", document.value("background", std::string("test_chamber")));
+    const auto interiorPath = interiorsDirectory / (id + ".json");
+    document["interior"] = id;
+    if (!m_engine.saveInteriorCopy(interiorPath, error, ResolveInteriorPath(source).string()))
+        return false;
+    if (jsonutils::CreateJsonFile(path, document, error))
+        return true;
+
+    std::error_code ec;
+    fs::remove(interiorPath, ec);
+    if (ec) error += " | Cannot remove the copied interior: " + interiorPath.string() + " | " + ec.message();
+    return false;
+}
+
 bool CinematicScene::loadScene(const std::string& sceneIdOrPath, const std::function<void(const std::string&)>& log, const json* document)
 {
     const fs::path path = ResolveScenePath(sceneIdOrPath);

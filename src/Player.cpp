@@ -43,6 +43,16 @@ void Player::applyBackground(PlayerStats::Background background)
     noteProfileId = stats.backgroundId();
 }
 
+void Player::migrateLegacyIdentity()
+{
+    if (givenName == "Patrik" && (familyName == "Němec" || familyName == "Nemec" ||
+        familyName == "N\uFFFDmec" || familyName == "N\xECmec"))
+    {
+        givenName = DefaultGivenName;
+        familyName = DefaultFamilyName;
+    }
+}
+
 bool Player::selectCharacter(const std::string& id, const CharacterManager& manager)
 {
     const CharacterDef* ch = manager.getCharacter(id);
@@ -82,7 +92,8 @@ bool Player::playAnimation(const std::string& animation, const CharacterManager&
     if (found == character->animations.end() || found->second.frames.empty()) return false;
 
     animationOverride = name;
-    animationHoldLastFrame = name.starts_with("lie_down_") || name.starts_with("death_");
+    animationHoldLastFrame = name.starts_with("lie_down_") || name.starts_with("death_") ||
+        name.starts_with("sit_down_");
     currentAnim = name;
     currentFrame = 0;
     animTime = 0.0f;
@@ -102,7 +113,8 @@ bool Player::movementLocked(const CharacterManager& manager) const
     const auto* character = manager.getCharacter(characterId);
     if (!character || animationOverride.empty()) return false;
     const auto found = character->animations.find(animationOverride);
-    return found != character->animations.end() && !found->second.loop;
+    return found != character->animations.end() &&
+        (!found->second.loop || animationOverride.starts_with("sit_idle_"));
 }
 
 SDL_Rect Player::worldAABB() const

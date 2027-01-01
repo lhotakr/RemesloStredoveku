@@ -4,6 +4,7 @@
 #include "game/sequence/SequenceEditing.h"
 #include "game/sequence/SequenceTimeline.h"
 #include "CharacterManager.h"
+#include "JsonUtils.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include <SDL_image.h>
@@ -60,7 +61,7 @@ struct MotionContext : sequence::ISequenceContext
     void setCameraShake(float, float, float) override {}
     void setFadeAlpha(float) override {}
     void setFlashAlpha(float) override {}
-    void showSequenceText(const std::string&, float) override {}
+    void showSequenceText(const std::string&, float, const sequence::TextStyle&) override {}
     void hideSequenceText() override {}
     void playMusic(const std::string&, int, int) override {}
     void stopMusic(int) override {}
@@ -900,14 +901,14 @@ struct BuildInteriorEditorTestAccess
         CHECK(scene.setActorVisible("interior_object_3", false));
         CHECK(!hoe->visible);
         // A slower update must advance every elapsed frame and preserve the remainder.
-        CHECK(scene.setActorAnimation("patrik", "walk_left", {}));
-        auto pixels = [&]() { return rendered.m_textures.at(rendered.findSpriteById("patrik")->texture).pixels; };
+        CHECK(scene.setActorAnimation("karel", "walk_left", {}));
+        auto pixels = [&]() { return rendered.m_textures.at(rendered.findSpriteById("karel")->texture).pixels; };
         const auto first = pixels();
         scene.update(.26f);
         const auto third = pixels(); CHECK(third != first);
-        CHECK(scene.setActorAnimation("patrik", "walk_left", {}));
-        scene.update(.1f); scene.update(.1f); CHECK(pixels() == third);
-        CHECK(scene.setActorAnimation("patrik", "pickup_left", {}));
+        CHECK(scene.setActorAnimation("karel", "walk_left", {}));
+        scene.update(.13f); scene.update(.13f); CHECK(pixels() == third);
+        CHECK(scene.setActorAnimation("karel", "pickup_left", {}));
         scene.update(1.1f); const auto last = pixels();
         scene.update(1.1f); CHECK(pixels() == last);
         CHECK(last != first);
@@ -1233,6 +1234,97 @@ struct BuildInteriorEditorTestAccess
         CHECK(engine.canMoveBetween(1.5, 1.5, 1.5, 2.5));
     }
 
+    static void sceneAndInteriorCopies(Engine& engine, const fs::path& temporary)
+    {
+        using Json = nlohmann::json;
+        const auto scenes = temporary / "scenes";
+        const auto interiors = temporary / "interiors";
+        const auto source = interiors / "room.json";
+        const Json room = {{"id", "room"}, {"name", "Room"}, {"grid", {"11111", "1...1", "11111"}},
+            {"spawn", {{"x", 1.5}, {"y", 1.5}}}, {"default_solid_texture_key", '1'},
+            {"sprites", {{{"id", "portal"}, {"x", 2}, {"y", 1.5}, {"target_interior", "room"}},
+                         {{"id", "exit"}, {"x", 3}, {"y", 1.5}, {"target_interior", "other_room"}}}}};
+        std::string error;
+        CHECK(jsonutils::CreateJsonFile(source, room, error));
+        const auto read = [&](const fs::path& path)
+        {
+            Json document;
+            CHECK(jsonutils::LoadJsonFileSafe(path.string(), document, error));
+            return document;
+        };
+
+        CHECK(engine.loadInterior(source.string()));
+        engine.setPlayerPose(2.0, 1.5, 0.0, 0.0);
+        engine.m_sectors.at('A').boundaryTexture = '2';
+        engine.m_sprites.front().x = 2.5;
+        const auto environmentCopy = interiors / "room_copy.json";
+        CHECK(engine.saveInteriorCopy(environmentCopy, error));
+        CHECK(engine.currentInteriorId() == "room" && read(source) == room);
+        CHECK(jsonutils::NextCopyId("room", {interiors}) == "room_copy_2");
+        CHECK(engine.loadInterior(environmentCopy.string()));
+        CHECK(engine.currentInteriorId() == "room_copy" && engine.m_defaultSolidTexture == '1');
+        CHECK(near(engine.m_posX, 1.5));
+        CHECK(engine.m_sectors.at('A').boundaryTexture == '2');
+        CHECK(near(engine.m_sprites.front().x, 2.5) && engine.m_sprites.front().targetInterior == "room_copy");
+        CHECK(engine.m_sprites.back().targetInterior == "other_room");
+
+        auto scene = std::make_unique<CinematicScene>();
+        const Json document = {{"id", "scene"}, {"background", source.string()},
+            {"camera", {{"marker", "start"}}}, {"markers", {{{"id", "start"}, {"x", 1.5}, {"y", 1.5}}}},
+            {"actors", {{{"id", "actor"}}}}, {"props", {{{"id", "prop"}}}}};
+        const auto sceneCopy = scenes / "scene_copy.json";
+        CHECK(scene->saveSceneCopy(document, sceneCopy, interiors, error));
+        auto expected = document;
+        expected["id"] = "scene_copy";
+        expected["interior"] = "scene_copy";
+        CHECK(read(sceneCopy) == expected);
+        const auto interiorCopy = read(interiors / sceneCopy.filename());
+        CHECK(interiorCopy.at("id") == "scene_copy" && interiorCopy.at("grid") == room.at("grid"));
+        CHECK(interiorCopy.at("spawn") == room.at("spawn") && read(source) == room);
+
+        auto image = document;
+        image["type"] = "image_2d";
+        image["background_image"] = "assets/modern/Houska_intro.png";
+        const auto imageCopy = scenes / "image_copy.json";
+        CHECK(scene->saveSceneCopy(image, imageCopy, interiors, error));
+        image["id"] = "image_copy";
+        CHECK(read(imageCopy) == image && !fs::exists(interiors / imageCopy.filename()));
+        CHECK(!scene->saveSceneCopy(document, imageCopy, interiors, error));
+        CHECK(read(imageCopy) == image && !fs::exists(interiors / imageCopy.filename()));
+    }
+
+    static void legacyWallTexture(Engine& engine, const fs::path& temporary)
+    {
+        const auto path = temporary / "legacy_wall_texture.json";
+        const nlohmann::json root = {
+            {"default_solid_texture_key", '1'},
+            {"grid", {"111", "1.1", "111"}},
+            {"spawn", {{"x", 1.5}, {"y", 1.5}}},
+            {"sectors", {{"A", {{"boundary_texture_key", '3'}}}}},
+            {"textures", {{"1", "assets/Interior/wall_stone.png"},
+                          {"2", "assets/Interior/wall_plaster.png"},
+                          {"3", "assets/Interior/wall_brick.png"}}}
+        };
+        { std::ofstream file(path); file << root.dump(); }
+        CHECK(engine.loadInterior(path.string()));
+        const auto wallPixel = [&]
+        {
+            constexpr int width = 320, height = 180;
+            engine.renderScene(width, height);
+            return engine.m_framebuffer[(height / 2) * width + width / 2];
+        };
+
+        const auto initialPixel = wallPixel();
+        engine.m_sectors.at('A').boundaryTexture = '2';
+        const auto plasterPixel = wallPixel();
+        CHECK(plasterPixel != initialPixel);
+
+        const auto saved = temporary / "legacy_wall_texture_saved.json";
+        CHECK(engine.saveInterior(saved.string()));
+        CHECK(engine.loadInterior(saved.string()));
+        CHECK(wallPixel() == plasterPixel);
+    }
+
     static void run(SDL_Window* window, SDL_Renderer* renderer)
     {
         TemporaryDirectory temporary;
@@ -1256,6 +1348,8 @@ struct BuildInteriorEditorTestAccess
         cameraAndActorMotion(engine, temporary.path);
         motionTimeline();
         legacyConversion(engine);
+        legacyWallTexture(engine, temporary.path);
+        sceneAndInteriorCopies(engine, temporary.path);
     }
 };
 

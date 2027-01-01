@@ -16,6 +16,7 @@ public:
     void stopMusic(int fadeMs = 300);
     void setMusicVolume(int volume0_128);
     void playVoice(const std::string& id, int volume0_128 = 128);
+    void stopVoice() { stopSfxChannel(m_voiceChannel); }
 
     // Sequence levels multiply the player's volume settings; fades use simulation time.
     void setMusicGain(float gain, float fadeSeconds = 0.0f);
@@ -28,7 +29,7 @@ public:
     // SFX (volitelné, pøipraveno do budoucna)
     bool loadSfx(const std::string& id, const std::string& path);
     bool hasSfx(const std::string& id) const { return m_sfx.find(id) != m_sfx.end(); }
-    void playSfx(const std::string& id, int loops = 0, int channel = -1, int volume0_128 = -1);
+    void playSfx(const std::string& id, int loops = 0, int channel = -1, int volume0_128 = -1, float durationSeconds = 0.0f);
     void stopSfxChannel(int channel);
     void pausePlayback(bool paused);
     void seekMusic(double seconds, int loops);

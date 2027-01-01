@@ -675,6 +675,40 @@ void Editor::renderDialogEditor()
     }
 }
 
+void Editor::selectDialog(int index)
+{
+    m_dialogGraphLinkSourceNodeIndex = -1;
+    m_dialogGraphLinkSourceChoiceIndex = -1;
+    m_selectedDialogIndex = index;
+    m_selectedDialogNodeIndex = -1;
+    m_previewDialogIndex = -1;
+    m_previewNodeId.clear();
+    m_dialogGraphSelectedNodeIndices.clear();
+    m_dialogGraphContextNodeIndex = -1;
+    m_dialogGraphContextChoiceIndex = -1;
+    m_dialogGraphAltPressedNodeIndex = -1;
+    m_dialogGraphAltPressedWasSelected = false;
+    m_dialogGraphAltDraggingSelection = false;
+
+    strncpy_s(m_dialogId, m_dialogDefs[index].dialogId.c_str(), _TRUNCATE);
+    strncpy_s(m_dialogStartNode, m_dialogDefs[index].startNode.c_str(), _TRUNCATE);
+}
+
+void Editor::selectDialogNode(int nodeIndex)
+{
+    const auto& dlg = m_dialogDefs[m_selectedDialogIndex];
+    if (nodeIndex < 0 || nodeIndex >= (int)dlg.nodes.size())
+        return;
+
+    m_selectedDialogNodeIndex = nodeIndex;
+    const auto& node = dlg.nodes[nodeIndex];
+    strncpy_s(m_nodeId, node.id.c_str(), _TRUNCATE);
+    strncpy_s(m_nodeSpeaker, node.speaker.c_str(), _TRUNCATE);
+    strncpy_s(m_nodeText, node.text.c_str(), _TRUNCATE);
+    strncpy_s(m_nodeRequireFlag, FirstFlagOrEmpty(node.requireFlags).c_str(), _TRUNCATE);
+    strncpy_s(m_nodeForbidFlag, FirstFlagOrEmpty(node.forbidFlags).c_str(), _TRUNCATE);
+}
+
 void Editor::renderDialogEditorContents()
 {
     if (ImGui::Button("Reload dialogs"))
@@ -739,19 +773,7 @@ void Editor::renderDialogEditorContents()
             bool selected = (m_selectedDialogIndex == i);
             if (ImGui::Selectable(m_dialogDefs[i].dialogId.c_str(), selected))
             {
-                m_selectedDialogIndex = i;
-                m_selectedDialogNodeIndex = -1;
-                m_previewDialogIndex = -1;
-                m_previewNodeId.clear();
-                m_dialogGraphSelectedNodeIndices.clear();
-                m_dialogGraphContextNodeIndex = -1;
-                m_dialogGraphContextChoiceIndex = -1;
-                m_dialogGraphAltPressedNodeIndex = -1;
-                m_dialogGraphAltPressedWasSelected = false;
-                m_dialogGraphAltDraggingSelection = false;
-
-                strncpy_s(m_dialogId, m_dialogDefs[i].dialogId.c_str(), _TRUNCATE);
-                strncpy_s(m_dialogStartNode, m_dialogDefs[i].startNode.c_str(), _TRUNCATE);
+                selectDialog(i);
             }
 
             if (selected)
@@ -826,12 +848,7 @@ void Editor::renderDialogEditorContents()
                     bool selected = (m_selectedDialogNodeIndex == i);
                     if (ImGui::Selectable(dlg.nodes[i].id.c_str(), selected))
                     {
-                        m_selectedDialogNodeIndex = i;
-                        strncpy_s(m_nodeId, dlg.nodes[i].id.c_str(), _TRUNCATE);
-                        strncpy_s(m_nodeSpeaker, dlg.nodes[i].speaker.c_str(), _TRUNCATE);
-                        strncpy_s(m_nodeText, dlg.nodes[i].text.c_str(), _TRUNCATE);
-                        strncpy_s(m_nodeRequireFlag, FirstFlagOrEmpty(dlg.nodes[i].requireFlags).c_str(), _TRUNCATE);
-                        strncpy_s(m_nodeForbidFlag, FirstFlagOrEmpty(dlg.nodes[i].forbidFlags).c_str(), _TRUNCATE);
+                        selectDialogNode(i);
                     }
 
                     if (selected)
@@ -1136,20 +1153,6 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
     if (ImGui::IsItemHovered())
         ImGui::SetItemTooltip("Reset graph pan and zoom.");
 
-    auto selectNode = [&](int nodeIndex)
-    {
-        if (nodeIndex < 0 || nodeIndex >= (int)dlg.nodes.size())
-            return;
-
-        m_selectedDialogNodeIndex = nodeIndex;
-        const auto& node = dlg.nodes[nodeIndex];
-        strncpy_s(m_nodeId, node.id.c_str(), _TRUNCATE);
-        strncpy_s(m_nodeSpeaker, node.speaker.c_str(), _TRUNCATE);
-        strncpy_s(m_nodeText, node.text.c_str(), _TRUNCATE);
-        strncpy_s(m_nodeRequireFlag, FirstFlagOrEmpty(node.requireFlags).c_str(), _TRUNCATE);
-        strncpy_s(m_nodeForbidFlag, FirstFlagOrEmpty(node.forbidFlags).c_str(), _TRUNCATE);
-    };
-
     auto addChoiceToNode = [&](int nodeIndex)
     {
         if (nodeIndex < 0 || nodeIndex >= (int)dlg.nodes.size())
@@ -1160,7 +1163,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
         ch.next.clear();
 
         dlg.nodes[nodeIndex].choices.push_back(std::move(ch));
-        selectNode(nodeIndex);
+        selectDialogNode(nodeIndex);
         m_lastIoStatus = "Choice added.";
     };
 
@@ -1536,7 +1539,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
             {
                 if (m_dialogGraphLinkSourceNodeIndex >= 0)
                     connectPendingChoiceToNode(i);
-                selectNode(i);
+                selectDialogNode(i);
             }
         }
 
@@ -1545,7 +1548,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
             popupNodeIndex = i;
             popupChoiceIndex = -1;
             openContextPopup = true;
-            selectNode(i);
+            selectDialogNode(i);
         }
 
         if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f))
@@ -1603,7 +1606,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
             {
                 if (m_dialogGraphLinkSourceNodeIndex >= 0)
                     connectPendingChoiceToNode(i);
-                selectNode(i);
+                selectDialogNode(i);
             }
 
             if (ImGui::IsItemHovered())
@@ -1625,7 +1628,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
 
             if (!graphMultiSelectMode && ImGui::IsItemClicked(ImGuiMouseButton_Left))
             {
-                selectNode(i);
+                selectDialogNode(i);
                 m_dialogGraphLinkSourceNodeIndex = i;
                 m_dialogGraphLinkSourceChoiceIndex = choiceIndex;
                 m_lastIoStatus = "Vyber cilovy node pro choice.next.";
@@ -1636,7 +1639,7 @@ void Editor::renderDialogNodeEditor(EditorDialogDef& dlg)
                 popupNodeIndex = i;
                 popupChoiceIndex = choiceIndex;
                 openContextPopup = true;
-                selectNode(i);
+                selectDialogNode(i);
             }
 
             if (ImGui::IsItemHovered())

@@ -1,0 +1,42 @@
+{
+  "actors": [],
+  "canvas": {
+    "height": 720,
+    "width": 1280
+  },
+  "id": "intro_karel_title",
+  "markers": [],
+  "props": [
+    {
+      "color": [
+        245,
+        231,
+        196,
+        255
+      ],
+      "font_size": 58,
+      "id": "titul",
+      "text": "ŘEMESLO STŘEDOVĚKU",
+      "type": "text",
+      "visible": false,
+      "x": 407,
+      "y": 288
+    },
+    {
+      "color": [
+        245,
+        231,
+        196,
+        255
+      ],
+      "font_size": 42,
+      "id": "datum",
+      "text": "29. března léta Páně 1400",
+      "type": "text",
+      "visible": false,
+      "x": 454,
+      "y": 383
+    }
+  ],
+  "type": "image_2d"
+}

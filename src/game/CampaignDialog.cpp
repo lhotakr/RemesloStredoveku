@@ -37,6 +37,16 @@ namespace
     }
 }
 
+void Campaign::completeIntro()
+{
+    setStoryFlag("intro_completed");
+}
+
+bool Campaign::isIntroCompleted() const
+{
+    return hasStoryFlag("intro_completed");
+}
+
 bool Campaign::isDialogNodeAvailable(const DialogNode& node) const
 {
     if (!HasAllFlags(m_storyFlags, node.requireFlags, node.requireFlag))

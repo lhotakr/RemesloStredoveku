@@ -25,20 +25,30 @@
       "title": "Mlynarska zakazka"
     },
     {
-      "id": "matej_water",
-      "title": "Voda pro Matěje",
       "description": "Matěj chce, abych donesl vodu od studny na návsi. Pak se mám vrátit za ním.",
-      "started_flag": "quest_matej_water_started",
+      "done_flag": "quest_matej_water_done",
+      "id": "InitialQuestWater",
+      "object_goal": {
+        "map": "blatce.rvm",
+        "object_id": "blatce_14_studna",
+        "radius_px": 64,
+        "visit_text": "Naber vodu u studny na návsi v Blatcích.",
+        "return_text": "Vodu už mám. Vrátím se za Matějem.",
+        "show_arrow": true,
+        "show_circle": true,
+        "return_npc_id": "MatejZLipy"
+      },
       "ready_flag": "quest_matej_water_ready",
-      "done_flag": "quest_matej_water_done"
+      "started_flag": "quest_matej_water_started",
+      "title": "Voda pro Matěje"
     },
     {
-      "id": "benes_nail_training",
-      "title": "Benešova lekce hřebíků",
       "description": "Beneš mi dal železo a chce vidět deset pokusů o ručně kovaný hřebík.",
-      "started_flag": "quest_benes_nails_started",
+      "done_flag": "quest_benes_nails_done",
+      "id": "benes_nail_training",
       "ready_flag": "smithing.nail.basic",
-      "done_flag": "quest_benes_nails_done"
+      "started_flag": "quest_benes_nails_started",
+      "title": "Benešova lekce hřebíků"
     }
   ]
 }

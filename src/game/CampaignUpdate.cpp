@@ -37,7 +37,15 @@ bool Campaign::shouldBlockLetterHotkeys() const
 void Campaign::handleEvent(const SDL_Event& e)
 {
     if (m_newGameIntroActive)
+    {
+        if (e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_SPACE &&
+            !shouldBlockLetterHotkeys() && m_sequenceManager.skipCurrentLine())
+        {
+            m_audioManager.stopVoice();
+            hideSequenceText();
+        }
         return;
+    }
     // 1) inspect p?es Alt + lev� klik
     if (e.type == SDL_MOUSEBUTTONDOWN &&
         e.button.button == SDL_BUTTON_LEFT &&
@@ -689,7 +697,7 @@ void Campaign::update(float dt)
 {
     updateInteriorAudio(nullptr);
 
-    m_gameTime.setPaused(m_consoleOpen || m_npcDialogOpen);
+    m_gameTime.setPaused(m_consoleOpen || m_npcDialogOpen || m_newGameIntroActive);
 
     const int elapsedGameMinutes = m_gameTime.update(dt);
 
@@ -703,13 +711,28 @@ void Campaign::update(float dt)
 
     if (m_renderMode == GameRenderMode::Cinematic25D)
     {
+        if (m_sequencePlayerControlEnabled && !m_consoleOpen)
+        {
+            sequence::CameraPose pose;
+            if (getCameraPose(pose))
+            {
+                const int turn = (ks[SDL_SCANCODE_RIGHT] != 0) - (ks[SDL_SCANCODE_LEFT] != 0);
+                const int tilt = (ks[SDL_SCANCODE_UP] != 0) - (ks[SDL_SCANCODE_DOWN] != 0);
+                if ((turn || tilt) && m_cinematicScene.status().cameraFollowActor.empty())
+                {
+                    pose.angleDegrees += turn * 85.0f * dt;
+                    pose.pitch = std::clamp(pose.pitch + tilt * 0.8f * dt, -0.45f, 0.45f);
+                    m_cinematicScene.setCameraPose(pose);
+                }
+            }
+        }
         m_player.vx = 0.0f;
         m_player.vy = 0.0f;
         m_player.isSprinting = false;
         return;
     }
 
-    if (m_consoleOpen || m_npcDialogOpen || m_newGameIntroActive || !m_sequencePlayerControlEnabled)
+    if (m_consoleOpen || m_npcDialogOpen || !m_sequencePlayerControlEnabled)
     {
         m_player.vx = 0.0f;
         m_player.vy = 0.0f;
@@ -781,6 +804,13 @@ void Campaign::update(float dt)
         m_player.vx = m_player.vy = 0.0f;
     }
     m_player.isSprinting = running && (m_player.vx != 0.0f || m_player.vy != 0.0f);
+    if (m_newGameIntroActive)
+    {
+        m_player.update(dt, m_characterManager);
+        updateSkyOverlay(dt);
+        updateFogOfWar();
+        return;
+    }
     tryUseMapLinkUnderPlayer();
 
     updateNearbyNpc();
@@ -829,81 +859,6 @@ void Campaign::update(float dt)
     tryUseQuestTrigger();
 }
 
-bool Campaign::isPlayerNearQuestObject(const std::string& objectId, int radiusPx) const
-{
-    const SDL_Rect playerRect = m_player.worldAABB();
-
-    for (int y = 0; y < m_map.height(); ++y)
-    {
-        for (int x = 0; x < m_map.width(); ++x)
-        {
-            const auto* def = m_map.getObjDefAt(m_objCatalog, x, y);
-            if (!def)
-                continue;
-
-            if (def->id != objectId)
-                continue;
-
-            int wx = 0, wy = 0;
-            m_map.getObjPivotWorld(x, y, wx, wy);
-
-            SDL_Rect r{
-                wx - radiusPx,
-                wy - radiusPx,
-                radiusPx * 2,
-                radiusPx * 2
-            };
-
-            if ((playerRect.x < r.x + r.w) &&
-                (playerRect.x + playerRect.w > r.x) &&
-                (playerRect.y < r.y + r.h) &&
-                (playerRect.y + playerRect.h > r.y))
-            {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-void Campaign::tryUseQuestTrigger()
-{
-    if (!hasStoryFlag("quest_matej_water_started"))
-        return;
-
-    if (hasStoryFlag("quest_matej_water_ready"))
-        return;
-
-    const int footTx = (int)std::floor(m_player.x / (float)m_tileSize);
-    const int footTy = (int)std::floor((m_player.y - 1.0f) / (float)m_tileSize);
-
-    for (int oy = -1; oy <= 1; ++oy)
-    {
-        for (int ox = -1; ox <= 1; ++ox)
-        {
-            const int tx = footTx + ox;
-            const int ty = footTy + oy;
-
-            if (tx < 0 || ty < 0 || tx >= m_map.width() || ty >= m_map.height())
-                continue;
-
-            const auto* def = m_map.getObjDefAt(m_objCatalog, tx, ty);
-            if (!def)
-                continue;
-
-            if (def->id == "quest_matej_water_source")
-            {
-                setStoryFlag("quest_matej_water_ready");
-                m_questJournalOpen = true;
-                m_questJournalFocus = true;
-                consoleLog("Nabral jsi vodu. Vrat se za Matejem.");
-                return;
-            }
-        }
-    }
-}
-
 void Campaign::applyQuestRewardEffects(const std::string& flag)
 {
     if (flag == "quest_benes_nails_started")
@@ -924,7 +879,7 @@ void Campaign::applyQuestRewardEffects(const std::string& flag)
             std::clamp(m_player.stats.condition.morale + 5.0f, 0.0f, 100.0f);
 
         setStoryFlag("matej_house_sleep_allowed");
-        consoleLog("Mat?j ti dal naj�st a m??e? p?espat ve stodole.");
+        consoleLog("Matěj ti dal najíst a můžeš přespat ve stodole.");
     }
 }
 

@@ -7,6 +7,7 @@
 #include <SDL.h>
 #include <nlohmann/json.hpp>
 
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <unordered_map>
@@ -36,6 +37,8 @@ public:
     void shutdown();
 
     bool loadScene(const std::string& sceneIdOrPath, const std::function<void(const std::string&)>& log, const nlohmann::json* document = nullptr);
+    bool saveSceneCopy(nlohmann::json document, const std::filesystem::path& path,
+                       const std::filesystem::path& interiorsDirectory, std::string& error) const;
     void clear();
     void update(float dt);
     void render();

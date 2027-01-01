@@ -13,6 +13,7 @@ EditorUndoState Editor::captureUndoState(const char* label) const
     s.forageSpawns = m_forageSpawns;
     s.sequences = m_sequences;
     s.sequenceMarkers = m_sequenceMarkers;
+    s.sequenceMapDrafts = m_sequenceMapDrafts;
     s.sequenceSceneMarkers = m_sequenceSceneMarkers;
     for (const auto& [id, layout] : m_sequenceGraphLayout) s.sequenceGraphLayout[id] = {layout.x, layout.y};
     s.sequenceSceneDocument = m_sequenceSceneDocument;
@@ -44,6 +45,12 @@ void Editor::restoreUndoState(EditorUndoState&& s)
     m_forageSpawns = std::move(s.forageSpawns);
     m_sequences = std::move(s.sequences);
     m_sequenceMarkers = std::move(s.sequenceMarkers);
+    for (const auto& [path, markers] : m_sequenceSavedMapMarkers)
+    {
+        auto found = s.sequenceMapDrafts.find(path);
+        m_sequenceMapDrafts[path] = found == s.sequenceMapDrafts.end() ? markers : std::move(found->second);
+    }
+    m_sequenceMapSelection = -1;
     m_sequenceSceneMarkers = std::move(s.sequenceSceneMarkers);
     m_sequenceGraphLayout.clear();
     for (const auto& [id, point] : s.sequenceGraphLayout) m_sequenceGraphLayout[id] = {point.x, point.y};

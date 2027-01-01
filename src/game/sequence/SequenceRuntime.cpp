@@ -26,6 +26,11 @@ namespace sequence
             return data.at(key).get<std::string>();
         }
 
+        PlayerDestination ReadPlayerDestination(const nlohmann::json& data)
+        {
+            return {DataString(data, "marker"), std::max(1.0f, data.value("radius", 24.0f))};
+        }
+
         static int DataInt(const nlohmann::json& data, const char* key, int fallback)
         {
             if (!data.contains(key) || !data.at(key).is_number_integer())
@@ -42,6 +47,25 @@ namespace sequence
         settings.smoothing = std::clamp(data.value("smoothing", 0.0f), 0.0f, 100.0f);
         settings.distance = std::clamp(data.value("distance", 2.2f), 0.1f, 8192.0f);
         return settings;
+    }
+
+    TextStyle TextStyleFromJson(const nlohmann::json& data)
+    {
+        auto number = [&](const char* key, float fallback, float min, float max)
+        {
+            const auto it = data.find(key);
+            if (it == data.end() || !it->is_number()) return fallback;
+            const double value = it->get<double>();
+            if (!std::isfinite(value)) return fallback;
+            return static_cast<float>(std::clamp(value, static_cast<double>(min), static_cast<double>(max)));
+        };
+        TextStyle style;
+        style.x = number("x", style.x, 0.0f, 1.0f);
+        style.y = number("y", style.y, 0.0f, 1.0f);
+        style.wrapWidth = number("wrap_width", style.wrapWidth, 0.2f, 1.0f);
+        style.fontSize = number("font_size", style.fontSize, 12.0f, 120.0f);
+        style.font = DataString(data, "font", style.font);
+        return style;
     }
 
     bool SequenceRuntime::start(const SequenceDefinition* definition, ISequenceContext* context)
@@ -189,6 +213,51 @@ namespace sequence
         update(1000.0f);
     }
 
+    bool SequenceRuntime::skipCurrentLine()
+    {
+        if (!m_running || m_paused || m_currentAction >= int(m_actions.size()))
+            return false;
+
+        // Finish only the active beat. The next update runs hide_text, play_voice
+        // and other following actions normally, after the old voice has stopped.
+        auto& current = m_actions[m_currentAction];
+        if (!current.started || current.completed) return false;
+        if (current.def->type == "wait")
+        {
+            current.completed = true;
+            return true;
+        }
+        if (current.def->type != "parallel") return false;
+
+        bool skippedWait = false;
+        bool hasLine = false;
+        for (auto& child : current.children)
+        {
+            if (!child.started) continue;
+            if (child.def->type == "show_text") hasLine = true;
+            if (child.def->type == "wait" && !child.completed && child.def->blocking)
+            {
+                child.completed = true;
+                skippedWait = true;
+            }
+        }
+        if (skippedWait || !hasLine) return skippedWait;
+
+        // Some lines last for an NPC's walk instead of an explicit wait.
+        // Let the motion tick once at its endpoint, preserving the final pose.
+        bool advanced = false;
+        for (auto& child : current.children)
+        {
+            if (child.started && !child.completed && child.def->blocking && child.def->type == "move_actor" &&
+                !child.def->data.value("player_driven", false))
+            {
+                child.elapsed = readDuration(*child.def);
+                advanced = true;
+            }
+        }
+        return advanced;
+    }
+
     bool SequenceRuntime::skip()
     {
         if (!m_definition || !m_context)
@@ -204,6 +273,26 @@ namespace sequence
         m_paused = false;
         m_completed = true;
         return true;
+    }
+
+    std::optional<PlayerDestination> SequenceRuntime::nextPlayerDestination() const
+    {
+        if (!m_running || !m_node)
+            return std::nullopt;
+
+        // The player can walk alongside an NPC while dialogue and motion precede the wait.
+        for (size_t i = m_currentAction; i < m_node->actions.size(); ++i)
+        {
+            const auto& action = m_node->actions[i];
+            const auto& type = action.type;
+            if (type == "wait_for_player")
+                return ReadPlayerDestination(action.data);
+            if (type == "disable_player_control" || type == "load_map" || type == "load_scene" ||
+                type == "change_renderer_mode" || type == "teleport_player" || type == "goto" ||
+                type == "require_flag" || type == "end_sequence")
+                break;
+        }
+        return std::nullopt;
     }
 
     const Status SequenceRuntime::status() const
@@ -423,7 +512,7 @@ namespace sequence
 
         if (type == "show_text")
         {
-            m_context->showSequenceText(DataString(data, "text"), data.value("duration", 0.0f));
+            m_context->showSequenceText(DataString(data, "text"), readDuration(action), TextStyleFromJson(data));
             return ActionResult::Complete;
         }
 
@@ -449,7 +538,8 @@ namespace sequence
 
         if (type == "play_sfx")
         {
-            m_context->playSfx(DataString(data, "id", DataString(data, "path")), data.value("volume", 1.0f));
+            m_context->playSfx(DataString(data, "id", DataString(data, "path")), data.value("volume", 1.0f),
+                std::max(0.0f, readDuration(action)));
             return ActionResult::Complete;
         }
 
@@ -519,6 +609,9 @@ namespace sequence
             return ActionResult::Complete;
         }
 
+        if (type == "wait_for_player")
+            return ActionResult::Running;
+
         if (type == "enable_player_control")
         {
             m_context->enablePlayerControl(true);
@@ -555,6 +648,25 @@ namespace sequence
 
         if (type == "parallel")
             return updateParallel(runtime, dt);
+
+        if (type == "wait_for_player")
+        {
+            const auto destination = ReadPlayerDestination(data);
+            return m_context->sequenceHasReached(destination.marker, destination.radius)
+                ? ActionResult::Complete : ActionResult::Running;
+        }
+
+        if (type == "move_actor" && data.value("player_driven", false))
+        {
+            const bool walking = m_context->sequenceWalkHeld();
+            if (runtime.walking != walking)
+            {
+                runtime.walking = walking;
+                const auto animation = DataString(data, walking ? "walk_animation" : "idle_animation");
+                if (!animation.empty()) m_context->setActorAnimation(DataString(data, "actor"), animation);
+            }
+            if (!walking) return ActionResult::Running;
+        }
 
         const float duration = readDuration(action, 0.0f);
         runtime.elapsed += dt;

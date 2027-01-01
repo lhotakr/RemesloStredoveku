@@ -3,6 +3,8 @@
 #include <SDL.h>
 #include <array>
 #include <cstdint>
+#include <filesystem>
+#include <nlohmann/json_fwd.hpp>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -49,6 +51,9 @@ public:
     bool loadInterior(const std::string& interiorIdOrPath);
     bool loadInteriorAtSpawn(const std::string& interiorIdOrPath, const std::string& spawnId);
     bool saveInterior(const std::string& interiorIdOrPath = "");
+    // Without a source path, copy the open map with its unsaved edits.
+    bool saveInteriorCopy(const std::filesystem::path& path, std::string& error,
+                          const std::string& source = {}) const;
     bool consumePendingCampaignTransition(std::string& outMap, std::string& outSpawnId);
     bool consumePendingInteraction(InteriorInteractionEvent& outEvent);
 
@@ -459,6 +464,7 @@ private:
     std::unordered_map<std::string, TextureKey> m_runtimeTextureKeys;
     TextureKey m_nextRuntimeTextureKey = 4096;
     std::vector<RuntimeLight> m_renderLights;
+    SpawnDef m_defaultSpawn;
     std::unordered_map<std::string, SpawnDef> m_namedSpawns;
 
     double m_posX = 2.5;
@@ -772,5 +778,6 @@ private:
     int projectZ(double worldZ, double distance, int screenH, int horizon, double eyeZ) const;
 
     static std::string resolveInteriorPath(const std::string& interiorIdOrPath);
+    nlohmann::json interiorDocument(const SpawnDef& spawn) const;
     static std::string resolveProjectPath(const std::string& relativePath);
 };

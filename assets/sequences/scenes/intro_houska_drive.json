@@ -1,0 +1,29 @@
+{
+  "actors": [],
+  "camera": {
+    "marker": "drive_start"
+  },
+  "id": "intro_houska_drive",
+  "interior": "intro_houska_camp",
+  "markers": [
+    {
+      "angle_degrees": 89.0,
+      "id": "drive_start",
+      "pitch": 0.019999999552965164,
+      "type": "camera",
+      "x": 1.8029736280441284,
+      "y": -10.555164337158203,
+      "z": 1.399999976158142
+    },
+    {
+      "angle_degrees": 89.0,
+      "id": "drive_end",
+      "pitch": 0.019999999552965164,
+      "type": "camera",
+      "x": 2.8544602394104004,
+      "y": 23.796871185302734,
+      "z": 1.399999976158142
+    }
+  ],
+  "props": []
+}

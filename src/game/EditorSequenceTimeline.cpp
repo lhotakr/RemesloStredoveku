@@ -1,6 +1,7 @@
 #include "Editor.h"
 
 #include "PathUtils.h"
+#include "game/sequence/SequenceActions.h"
 #include "game/sequence/SequenceTimeline.h"
 
 #include <algorithm>
@@ -28,8 +29,11 @@ void Editor::seekSequencePreview(float time)
     m_sequenceAudioPlayer.stopSfxChannel(30);
     m_sequencePreviewCampaign = std::make_unique<Campaign>();
     if (!m_sequencePreviewCampaign->init(m_window, m_renderer) ||
+        (m_sequenceMapView && m_sequencePreviewCampaign->currentMapPath() != m_sequenceMapPath &&
+            !m_sequencePreviewCampaign->loadMap(m_sequenceMapPath, "")) ||
         !m_sequencePreviewCampaign->startSequencePreview(seq, seq.nodes[m_selectedSequenceNodeIndex].id,
-            selectedSequenceSceneId(), std::max(0.0f, time), sequencePreviewSceneDocument(), sequenceSceneDrafts()))
+            m_sequenceMapView ? "" : selectedSequenceSceneId(), std::max(0.0f, time), sequencePreviewSceneDocument(),
+            sequenceSceneDrafts(), m_sequenceMapDrafts))
     {
         stopSequencePreview();
         m_lastIoStatus = "Náhled v zadaném čase nelze načíst.";
@@ -67,7 +71,7 @@ void Editor::renderSequenceTimeline()
     auto clips = sequence::BuildTimeline(node);
     float total = 0.0f;
     for (const auto& clip : clips)
-        if (clip.path.size() == 1) total = std::max(total, clip.start + clip.duration);
+        total = std::max(total, clip.start + clip.duration);
     total = std::max(1.0f, total);
     if (m_sequencePreviewActive && !m_sequencePreviewPaused && m_sequencePreviewNodeId == node.id)
         m_sequenceTimelineCursor = m_sequencePreviewNodeTimer;
@@ -150,10 +154,10 @@ void Editor::renderSequenceTimeline()
         const bool selected = clip.path == m_sequenceTimelineSelection;
         draw->AddRectFilled(ImVec2(x, y), ImVec2(x + w, rectangles.back().w), selected ? IM_COL32(238, 187, 78, 255) : colors[row], 3);
         draw->PushClipRect(ImVec2(x, y), ImVec2(x + w, rectangles.back().w), true);
-        const std::string label = action->type + (action->data.contains("id") && action->data["id"].is_string() ? " " + action->data["id"].get<std::string>() : "");
+        const std::string label = sequence::ActionDisplayName(*action, true);
         if (w > 28) draw->AddText(ImVec2(x + 4, y), IM_COL32(16, 23, 30, 255), label.c_str());
         draw->PopClipRect();
-        if (sequence::HasEditableDuration(*action) && w > 12)
+        if (sequence::HasEditableDuration(*action))
             draw->AddLine(ImVec2(x + w - 4, y + 3), ImVec2(x + w - 4, rectangles.back().w - 3), IM_COL32(255, 255, 255, 160));
     }
     const float playX = origin.x + labelW + std::max(0.0f, m_sequenceTimelineCursor) * scale;
@@ -173,7 +177,7 @@ void Editor::renderSequenceTimeline()
         const bool edge = sequence::HasEditableDuration(*action) && mouse.x >= rectangles[hit].z - 6;
         ImGui::SetMouseCursor(edge ? ImGuiMouseCursor_ResizeEW : ImGuiMouseCursor_Hand);
         ImGui::BeginTooltip();
-        ImGui::Text("%s  |  %.2f s  |  délka %.2f s", action->type.c_str(), clip.start, clip.duration);
+        ImGui::Text("%s  |  %.2f s  |  délka %.2f s", sequence::ActionDisplayName(*action, true).c_str(), clip.start, clip.duration);
         ImGui::Text("Zpoždění: %.2f s", clip.delay);
         ImGui::EndTooltip();
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsMouseClicked(ImGuiMouseButton_Right))

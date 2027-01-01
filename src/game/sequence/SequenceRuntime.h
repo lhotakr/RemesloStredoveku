@@ -18,6 +18,12 @@ namespace sequence
         float y = 0.0f;
     };
 
+    struct PlayerDestination
+    {
+        std::string marker;
+        float radius;
+    };
+
     struct ActorSpawnDef
     {
         std::string actor;
@@ -48,6 +54,16 @@ namespace sequence
         float distance = 2.2f;
     };
     CameraFollowSettings CameraFollowFromJson(const nlohmann::json& data);
+
+    struct TextStyle
+    {
+        float x = 0.5f;
+        float y = 0.86f;
+        float wrapWidth = 0.78f;
+        float fontSize = 28.0f;
+        std::string font = "noto_sans";
+    };
+    TextStyle TextStyleFromJson(const nlohmann::json& data);
 
     struct Status
     {
@@ -92,14 +108,14 @@ namespace sequence
 
         virtual void setFadeAlpha(float alpha) = 0;
         virtual void setFlashAlpha(float alpha) = 0;
-        virtual void showSequenceText(const std::string& text, float duration) = 0;
+        virtual void showSequenceText(const std::string& text, float duration, const TextStyle& style) = 0;
         virtual void hideSequenceText() = 0;
 
         virtual void playMusic(const std::string& id, int loops, int fadeMs) = 0;
         virtual void stopMusic(int fadeMs) = 0;
         virtual void playSfx(const std::string& id) = 0;
         virtual void playVoice(const std::string& id) = 0;
-        virtual void playSfx(const std::string& id, float volume) { playSfx(id); }
+        virtual void playSfx(const std::string& id, float volume, float durationSeconds = 0.0f) { playSfx(id); }
         virtual void playVoice(const std::string& id, float volume) { playVoice(id); }
         virtual void setSequenceMusicVolume(float volume, float fadeSeconds) {}
         virtual void setSequenceSfxVolume(float volume) {}
@@ -112,6 +128,8 @@ namespace sequence
         virtual bool loadMapForSequence(const std::string& mapIdOrPath, const std::string& spawnId) = 0;
         virtual void teleportPlayer(Vec2 pos) = 0;
         virtual void enablePlayerControl(bool enabled) = 0;
+        virtual bool sequenceWalkHeld() const { return true; }
+        virtual bool sequenceHasReached(const std::string&, float) { return true; }
         virtual void startDialog(const std::string& npcOrDialogId) = 0;
         virtual void changeRendererMode(const std::string& mode) = 0;
     };
@@ -127,9 +145,11 @@ namespace sequence
         void setPaused(bool paused) { m_paused = paused; }
         void update(float dt);
         void stepAction();
+        bool skipCurrentLine();
         bool skip();
 
         const Status status() const;
+        std::optional<PlayerDestination> nextPlayerDestination() const;
         bool isRunning() const { return m_running; }
         bool isCompleted() const { return m_completed; }
         const std::string& lastError() const { return m_lastError; }
@@ -145,6 +165,7 @@ namespace sequence
             Vec2 from;
             Vec2 to;
             bool hasFrom = false;
+            std::optional<bool> walking;
             CameraPose cameraFrom, cameraTo;
             bool hasCameraPose = false;
             Vec2 cameraTargetOffset;

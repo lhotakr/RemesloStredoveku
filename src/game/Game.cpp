@@ -202,7 +202,7 @@ static const char* T(const std::string& lang, const char* key)
     const bool cs = (lang != "en");
 
     if (std::strcmp(key, "title") == 0) return U8("Řemeslo středověku");
-    if (std::strcmp(key, "subtitle") == 0) return cs ? U8("příběh cizince ve vsi Blatce léta Páně 1400") : "a stranger's story in Blatce, Anno Domini 1400";
+    if (std::strcmp(key, "subtitle") == 0) return cs ? U8("příběh cizince ve vsi Blatce") : "a stranger's story in Blatce";
     if (std::strcmp(key, "main_menu") == 0) return cs ? U8("HLAVNÍ MENU") : "MAIN MENU";
     if (std::strcmp(key, "choose_path") == 0) return cs ? U8("Vyber cestu dál.") : "Choose your path.";
     if (std::strcmp(key, "start_campaign") == 0) return cs ? U8("Zahájit kampaň") : "Start campaign";
@@ -240,7 +240,7 @@ static const char* T(const std::string& lang, const char* key)
     if (std::strcmp(key, "slot_saved_at") == 0) return cs ? U8("Uloženo") : "Saved";
     if (std::strcmp(key, "slot_location") == 0) return cs ? U8("Lokace") : "Location";
     if (std::strcmp(key, "style_title") == 0) return cs ? U8("Zvol styl průchodu") : "Choose playstyle";
-    if (std::strcmp(key, "style_subtitle") == 0) return cs ? U8("Jakým člověkem byl Patrik Němec předtím, než se ocitl zde?") : "Who was Patrik Němec before he arrived here?";
+    if (std::strcmp(key, "style_subtitle") == 0) return cs ? U8("Jakým člověkem byl Karel Fischer předtím, než se ocitl zde?") : "Who was Karel Fischer before he arrived here?";
     if (std::strcmp(key, "start_datetime") == 0) return cs ? U8("Začátek kampaně") : "Campaign start";
     if (std::strcmp(key, "start_day") == 0) return cs ? U8("Den") : "Day";
     if (std::strcmp(key, "start_month") == 0) return cs ? U8("Měsíc") : "Month";
@@ -356,11 +356,11 @@ static const char* BackgroundTitle(PlayerStats::Background background)
 {
     switch (background)
     {
-    case PlayerStats::Background::Survivalist:    return U8("Patrik Němec – Zálesák");
-    case PlayerStats::Background::ScholarAthlete: return U8("Patrik Němec – Student historie");
-    case PlayerStats::Background::SocialAdaptable:return U8("Patrik Němec – Měšťan");
+    case PlayerStats::Background::Survivalist:    return U8("Karel Fischer – Zálesák");
+    case PlayerStats::Background::ScholarAthlete: return U8("Karel Fischer – Student historie");
+    case PlayerStats::Background::SocialAdaptable:return U8("Karel Fischer – Měšťan");
     }
-    return U8("Patrik Němec");
+    return U8("Karel Fischer");
 }
 
 static const char* BackgroundShort(PlayerStats::Background background)
@@ -2055,7 +2055,9 @@ void Game::enterCampaign(const std::string& mapPath, const std::string& spawnId,
             m_newCampaignStartMinute);
     }
 
-    if (playIntro && !m_campaign->startNewGameIntro())
+    if (!playIntro)
+        m_campaign->completeIntro();
+    else if (!m_campaign->startNewGameIntro())
         SDL_Log("New game intro could not start; continuing in the campaign.");
 
     m_mode = Mode::Campaign;
@@ -2443,32 +2445,28 @@ void Game::render()
                         {ImGui::GetContentRegionAvail().x, std::max(142.0f, 142 * menuScale)});
                     ImGui::Spacing();
                 }
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.73f, 0.32f, 1.0f));
-                ImGui::SeparatorText(m_settings.language == "en" ? "DEV — campaign start overrides" : U8("DEV — hodnoty začátku kampaně"));
-                ImGui::TextWrapped("%s", m_settings.language == "en"
-                    ? "These development values override the story's starting date and time."
-                    : U8("Tyto vývojové hodnoty přepisují příběhové datum a čas začátku kampaně."));
-                ImGui::PopStyleColor();
-                bool startChanged = false;
-                if (ImGui::BeginTable("##campaign_date", 5, ImGuiTableFlags_SizingStretchSame))
+                if (ImGui::TreeNode(m_settings.language == "en" ? "Development start" : U8("Vývojový start")))
                 {
-                    auto dateField = [&](const char* label, const char* id, int& value)
+                    if (ImGui::BeginTable("##campaign_date", 5, ImGuiTableFlags_SizingStretchSame))
                     {
-                        ImGui::TableNextColumn();
-                        ImGui::TextUnformatted(label);
-                        ImGui::SetNextItemWidth(-1);
-                        startChanged |= ImGui::InputInt(id, &value, 0, 0);
-                    };
-                    dateField(T(m_settings.language, "start_day"), "##start_day", m_newCampaignStartDay);
-                    dateField(T(m_settings.language, "start_month"), "##start_month", m_newCampaignStartMonth);
-                    dateField(T(m_settings.language, "start_year"), "##start_year", m_newCampaignStartYear);
-                    dateField(T(m_settings.language, "start_hour"), "##start_hour", m_newCampaignStartHour);
-                    dateField(T(m_settings.language, "start_minute"), "##start_minute", m_newCampaignStartMinute);
-                    ImGui::EndTable();
+                        auto dateField = [&](const char* label, const char* id, int& value)
+                        {
+                            ImGui::TableNextColumn();
+                            ImGui::TextUnformatted(label);
+                            ImGui::SetNextItemWidth(-1);
+                            ImGui::InputInt(id, &value, 0, 0);
+                        };
+                        dateField(T(m_settings.language, "start_day"), "##start_day", m_newCampaignStartDay);
+                        dateField(T(m_settings.language, "start_month"), "##start_month", m_newCampaignStartMonth);
+                        dateField(T(m_settings.language, "start_year"), "##start_year", m_newCampaignStartYear);
+                        dateField(T(m_settings.language, "start_hour"), "##start_hour", m_newCampaignStartHour);
+                        dateField(T(m_settings.language, "start_minute"), "##start_minute", m_newCampaignStartMinute);
+                        ImGui::EndTable();
+                    }
+                    if (MedievalMenuButton(m_settings.language == "en" ? "Start without intro" : U8("Spustit bez intra"), {0, 34 * menuScale}))
+                        enterCampaign(std::string(), std::string(), true, false);
+                    ImGui::TreePop();
                 }
-                if (startChanged)
-                    ClampCampaignStartDateTime(m_newCampaignStartDay, m_newCampaignStartMonth, m_newCampaignStartYear,
-                                               m_newCampaignStartHour, m_newCampaignStartMinute);
                 ImGui::EndChild();
                 if (ImGui::BeginTable("##campaign_setup_actions", 2, ImGuiTableFlags_SizingStretchSame))
                 {
@@ -2476,7 +2474,7 @@ void Game::render()
                     if (MedievalMenuButton(T(m_settings.language, "back"), {0, 40 * menuScale})) m_mode = Mode::Menu;
                     ImGui::TableNextColumn();
                     if (MedievalMenuButton(T(m_settings.language, "enter_campaign"), {0, 40 * menuScale}, true))
-                        enterCampaign(std::string(), std::string(), true, true);
+                        enterCampaign(std::string(), std::string(), false, true);
                     ImGui::EndTable();
                 }
             }

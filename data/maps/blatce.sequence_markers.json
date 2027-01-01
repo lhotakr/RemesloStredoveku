@@ -1,58 +1,121 @@
 {
     "markers": [
         {
+            "angle_degrees": 0.0,
             "id": "car_spawn",
-            "x": 240,
-            "y": 320,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 240.0,
+            "y": 320.0,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "car_prop",
-            "x": 210,
-            "y": 326,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 210.0,
+            "y": 326.0,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "forest_path_start",
-            "x": 360,
-            "y": 330,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 442.9090881347656,
+            "y": 235.4545440673828,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "camp_spot",
-            "x": 520,
-            "y": 420,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 277.0909118652344,
+            "y": 225.09091186523438,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "hammock_tree_left",
-            "x": 480,
-            "y": 410,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 241.4545440673828,
+            "y": 191.81817626953125,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "hammock_tree_right",
-            "x": 560,
-            "y": 412,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 317.0909118652344,
+            "y": 192.36363220214844,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "hammock_center",
-            "x": 520,
-            "y": 414,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 278.54547119140625,
+            "y": 211.81817626953125,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "forest_morning_spawn",
-            "x": 640,
-            "y": 480,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 273.76080322265625,
+            "y": 260.3636474609375,
+            "z": 0.0
         },
         {
+            "angle_degrees": 0.0,
             "id": "forest_exit",
-            "x": 780,
-            "y": 500,
-            "type": "sequence"
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 622.0093994140625,
+            "y": 406.13616943359375,
+            "z": 0.0
+        },
+        {
+            "angle_degrees": 0.0,
+            "id": "matej_encounter",
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 698.6761474609375,
+            "y": 429.5740051269531,
+            "z": 0.0
+        },
+        {
+            "angle_degrees": 0.0,
+            "id": "matej_path_bend",
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 1436.0872802734375,
+            "y": 915.5598754882813,
+            "z": 0.0
+        },
+        {
+            "angle_degrees": 0.0,
+            "id": "matej_shelter",
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 2027.521484375,
+            "y": 749.2587280273438,
+            "z": 0.0
+        },
+        {
+            "angle_degrees": 0.0,
+            "id": "shelter_handoff",
+            "pitch": 0.0,
+            "type": "sequence",
+            "x": 1995.4600830078125,
+            "y": 772.7645263671875,
+            "z": 0.0
         }
     ]
 }

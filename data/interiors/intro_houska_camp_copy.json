@@ -1,0 +1,1437 @@
+{
+  "doors": [],
+  "eye_height": 1.090000033378601,
+  "fov_degrees": 66.99999999999999,
+  "geometry_mode": "polygon_sectors",
+  "grid_codes": [
+    [
+      0
+    ]
+  ],
+  "id": "intro_houska_arrive2",
+  "name": "Intro Houska camp cinematic set2",
+  "polygon_sectors": [
+    {
+      "boundary_solid": true,
+      "cuts_underlying_floor": false,
+      "edge_openings": [],
+      "has_support_bottom": false,
+      "id": "forest_clearing",
+      "sector": "O",
+      "sector_code": 79,
+      "support_bottom_z": 0.0,
+      "vertices": [
+        [
+          -20.09231712983492,
+          -11.810744939875791
+        ],
+        [
+          78.13302580426189,
+          -12.591252123454796
+        ],
+        [
+          79.90768287016508,
+          44.77897632854501
+        ],
+        [
+          -19.961811025732597,
+          44.986891732867626
+        ]
+      ],
+      "wall_ambient": 1.0,
+      "wall_texture_key": 0,
+      "wall_texture_scale": 1.0
+    },
+    {
+      "boundary_solid": false,
+      "cuts_underlying_floor": true,
+      "edge_openings": [],
+      "has_support_bottom": false,
+      "id": "sector_69_1",
+      "sector": "E",
+      "sector_code": 69,
+      "support_bottom_z": 0.0,
+      "vertices": [
+        [
+          4.0,
+          -12.151299860521101
+        ],
+        [
+          8.0,
+          -12.139823204713695
+        ],
+        [
+          8.0,
+          46.0
+        ],
+        [
+          4.0,
+          46.0
+        ]
+      ],
+      "wall_ambient": 1.0,
+      "wall_texture_key": 0,
+      "wall_texture_scale": 1.0
+    },
+    {
+      "boundary_solid": false,
+      "cuts_underlying_floor": true,
+      "edge_openings": [],
+      "has_support_bottom": false,
+      "id": "sector_69_2",
+      "sector": "E",
+      "sector_code": 69,
+      "support_bottom_z": 0.0,
+      "vertices": [
+        [
+          6.006589293300568,
+          39.22615080021685
+        ],
+        [
+          7.8195303426255585,
+          37.68779757542082
+        ],
+        [
+          14.888277398741383,
+          45.98503444118385
+        ],
+        [
+          10.286418867212621,
+          46.182033393339374
+        ]
+      ],
+      "wall_ambient": 1.0,
+      "wall_texture_key": 0,
+      "wall_texture_scale": 1.0
+    }
+  ],
+  "sector_codes": [
+    [
+      65
+    ]
+  ],
+  "sector_grid": [
+    "A"
+  ],
+  "sectors": {
+    "A": {
+      "ambient": 0.95,
+      "boundary_texture_key": 49,
+      "ceiling_color": [
+        24,
+        22,
+        20
+      ],
+      "ceiling_height": 1.15,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 67,
+      "code": 65,
+      "floor_color": [
+        54,
+        40,
+        28
+      ],
+      "floor_height": 0.0,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 70,
+      "id": "great_hall",
+      "name": "Velká kamenná síň",
+      "sky_ceiling": false,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": -1.0
+    },
+    "B": {
+      "ambient": 1.08,
+      "boundary_texture_key": 50,
+      "ceiling_color": [
+        90,
+        80,
+        66
+      ],
+      "ceiling_height": 1.25,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 80,
+      "code": 66,
+      "floor_color": [
+        82,
+        54,
+        34
+      ],
+      "floor_height": 0.22,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 70,
+      "id": "raised_room",
+      "name": "Vyvýšená světnice",
+      "sky_ceiling": false,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": -1.0
+    },
+    "C": {
+      "ambient": 0.52,
+      "boundary_texture_key": 49,
+      "ceiling_color": [
+        22,
+        22,
+        23
+      ],
+      "ceiling_height": 0.72,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 67,
+      "code": 67,
+      "floor_color": [
+        42,
+        42,
+        39
+      ],
+      "floor_height": -0.35,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 83,
+      "id": "cellar",
+      "name": "Nízký sklep",
+      "sky_ceiling": false,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": -1.0
+    },
+    "D": {
+      "ambient": 0.82,
+      "boundary_texture_key": 51,
+      "ceiling_color": [
+        24,
+        22,
+        20
+      ],
+      "ceiling_height": 1.75,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 67,
+      "code": 68,
+      "floor_color": [
+        54,
+        40,
+        28
+      ],
+      "floor_height": 0.55,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 70,
+      "id": "gallery",
+      "name": "Horní galerie",
+      "sky_ceiling": false,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": -1.0
+    },
+    "E": {
+      "ambient": 0.9800000190734863,
+      "boundary_texture_key": 265,
+      "ceiling_color": [
+        88,
+        105,
+        120
+      ],
+      "ceiling_height": 12.0,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 75,
+      "code": 69,
+      "floor_color": [
+        72,
+        68,
+        58
+      ],
+      "floor_height": 0.0,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 266,
+      "id": "sector_69",
+      "name": "Asphat Road(#69)",
+      "sky_ceiling": true,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": 2.8
+    },
+    "O": {
+      "ambient": 1.12,
+      "boundary_texture_key": 265,
+      "ceiling_color": [
+        88,
+        105,
+        120
+      ],
+      "ceiling_height": 12.0,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 75,
+      "code": 79,
+      "floor_color": [
+        72,
+        68,
+        58
+      ],
+      "floor_height": 0.0,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 71,
+      "id": "forest_clearing",
+      "name": "Forest clearing",
+      "sky_ceiling": true,
+      "slope_origin_x": 12.445351552788257,
+      "slope_origin_y": 17.633628291779246,
+      "wall_height": 2.3
+    }
+  },
+  "spawn": {
+    "angle_degrees": 70.27068186068512,
+    "pitch": -0.14514024823904048,
+    "x": 14.774530321657837,
+    "y": 3.208305836601385
+  },
+  "spawns": {},
+  "sprites": [
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Tree_2",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.2,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 270,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 15.405505563527203,
+      "y": 28.745385306575166,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "tree_back_right",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 57.15060259131448,
+      "y": 28.71858453578413,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Bush_1",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.5899999737739563,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 261,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 17.57235360411578,
+      "y": 42.1581511820364,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "tree_mid_right",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.1,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 256,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 49.90925678082796,
+      "y": 33.73199910909931,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "tree_front_right",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.5,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 259,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 58.23456905372595,
+      "y": 40.22327766447035,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Tree_1",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.6100000143051147,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 13.932711110576083,
+      "y": 17.30781293739058,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Tree_3",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.049999952316284,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 14.170526202363124,
+      "y": 5.887712846888705,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Bush_2",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.5600000023841858,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 272,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 21.16859365870525,
+      "y": 44.42101787522902,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_1",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 35.39911745183737,
+      "y": 27.174587578622337,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_2",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 3.6700000762939453,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 68.76243602871739,
+      "y": 24.817960644006966,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.9,
+      "floor_width": 0.9,
+      "id": "interior_object_3",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "floor",
+      "scale": 0.46000000834465027,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 273,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 46.618138326006786,
+      "y": 17.92422241765015,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_4",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.649999976158142,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 259,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 72.06057261092127,
+      "y": 38.315246671720736,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_5",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.7699999809265137,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 271,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 42.14407988119078,
+      "y": 41.257750592338894,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_6",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.1,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 256,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 63.95019008152261,
+      "y": 34.896768743449435,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_7",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.0,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 274,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 27.69242481894914,
+      "y": 43.42380003528928,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_8",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 3.450000047683716,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 68.63362012687624,
+      "y": 19.61712878830415,
+      "yaw_degrees": 0.0,
+      "z_offset": -0.009999999776482582
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_9",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 62.17442276312255,
+      "y": 13.90163128021411,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_10",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": -5.385782077349514,
+      "y": 24.5244749287733,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_11",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 22.995986331695665,
+      "y": 29.775003506473745,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_12",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.049999952316284,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": -1.229475704985509,
+      "y": -3.345619214878873,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_13",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.049999952316284,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 2.453856356782069,
+      "y": -6.24562016855319,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_14",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.049999952316284,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 9.72052429501449,
+      "y": -5.145619214878873,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_15",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.049999952316284,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 269,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 12.653858264130701,
+      "y": 2.3710468160049163,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_16",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": -3.369114139117091,
+      "y": 13.70780889788951,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_17",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": -1.1024500155819332,
+      "y": 19.14114286700572,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_18",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": -1.002448108233299,
+      "y": 6.991140959657088,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    }
+  ],
+  "textures": [
+    {
+      "key": 274,
+      "name": "Logs",
+      "path": "assets/Objects/Decoration.png",
+      "source_rect": {
+        "h": 72,
+        "w": 165,
+        "x": 448,
+        "y": 1050
+      }
+    },
+    {
+      "key": 71,
+      "path": "assets/Castles/Houska1400/cleared_ground.png"
+    },
+    {
+      "key": 266,
+      "name": "Asphalt",
+      "path": "assets/modern/Asphalt.png"
+    },
+    {
+      "key": 267,
+      "name": "Car",
+      "path": "assets/modern/Car.png"
+    },
+    {
+      "key": 273,
+      "name": "Podivná motyka",
+      "path": "assets/data/items/artifact_hoe.png"
+    },
+    {
+      "key": 70,
+      "path": "assets/Interior/floor_boards.png"
+    },
+    {
+      "key": 264,
+      "name": "SmallLeafTree2Stump",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 23,
+        "w": 30,
+        "x": 119,
+        "y": 201
+      }
+    },
+    {
+      "key": 269,
+      "name": "MediumLeafTree5",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 142,
+        "w": 110,
+        "x": 727,
+        "y": 35
+      }
+    },
+    {
+      "key": 66,
+      "path": "assets/Interior/sprite_barrel.png"
+    },
+    {
+      "key": 256,
+      "name": "DeadSpruceTree2",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 102,
+        "w": 18,
+        "x": 428,
+        "y": 459
+      }
+    },
+    {
+      "key": 268,
+      "name": "Tree 1",
+      "path": "assets/Objects/Decoration.png",
+      "source_rect": {
+        "h": 268,
+        "w": 233,
+        "x": 745,
+        "y": 1761
+      }
+    },
+    {
+      "key": 51,
+      "path": "assets/Interior/wall_brick.png"
+    },
+    {
+      "key": 258,
+      "name": "smithing_skill_tree_atlas_2048",
+      "path": "assets/smithing/skill_tree_node_editor/assets/atlases/smithing_skill_tree_atlas_2048.png"
+    },
+    {
+      "key": 76,
+      "path": "assets/Castles/Houska1400/mixed_forest_tree.png"
+    },
+    {
+      "key": 50,
+      "path": "assets/Interior/wall_plaster.png"
+    },
+    {
+      "key": 262,
+      "name": "SmallLeafTree2Stump",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 20,
+        "w": 22,
+        "x": 121,
+        "y": 346
+      }
+    },
+    {
+      "key": 1,
+      "path": "assets/Interior/wall_courtyard.png"
+    },
+    {
+      "key": 84,
+      "path": "assets/Interior/sprite_torch.png"
+    },
+    {
+      "key": 261,
+      "name": "DeadBush",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 32,
+        "w": 47,
+        "x": 273,
+        "y": 659
+      }
+    },
+    {
+      "key": 80,
+      "path": "assets/Interior/ceiling_plaster.png"
+    },
+    {
+      "key": 257,
+      "name": "Kalici kad",
+      "path": "assets/Objects/Smithy/SmithyEnvironmentAtlas.png",
+      "source_rect": {
+        "h": 256,
+        "w": 288,
+        "x": 392,
+        "y": 392
+      }
+    },
+    {
+      "key": 270,
+      "name": "MediumLeafTree1",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 125,
+        "w": 97,
+        "x": 295,
+        "y": 57
+      }
+    },
+    {
+      "key": 88,
+      "path": "assets/Interior/sprite_crate.png"
+    },
+    {
+      "key": 265,
+      "name": "FarWoodsTexture",
+      "path": "assets/modern/FarWoodsTexture.png"
+    },
+    {
+      "key": 75,
+      "path": "assets/Interior/sky_overcast.png"
+    },
+    {
+      "key": 49,
+      "path": "assets/Interior/wall_stone.png"
+    },
+    {
+      "key": 52,
+      "path": "assets/Interior/wall_metal.png"
+    },
+    {
+      "key": 271,
+      "name": "MediumSpruceTree",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 121,
+        "w": 62,
+        "x": 109,
+        "y": 443
+      }
+    },
+    {
+      "key": 68,
+      "path": "assets/Interior/door_wood.png"
+    },
+    {
+      "key": 82,
+      "path": "assets/Interior/sprite_stairs.png"
+    },
+    {
+      "key": 259,
+      "name": "DeadBigLeafTree1",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 161,
+        "w": 109,
+        "x": 602,
+        "y": 485
+      }
+    },
+    {
+      "key": 272,
+      "name": "MediumBush1",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 27,
+        "w": 36,
+        "x": 210,
+        "y": 665
+      }
+    },
+    {
+      "key": 83,
+      "path": "assets/Interior/floor_stone.png"
+    },
+    {
+      "key": 260,
+      "name": "BigLeafTree2",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 197,
+        "w": 122,
+        "x": 564,
+        "y": 230
+      }
+    },
+    {
+      "key": 263,
+      "name": "Tree 3",
+      "path": "assets/Objects/Decoration.png",
+      "source_rect": {
+        "h": 408,
+        "w": 303,
+        "x": 1182,
+        "y": 1622
+      }
+    },
+    {
+      "key": 275,
+      "name": "Malý batůžek",
+      "path": "assets/data/items/backpack_modern_small.png"
+    }
+  ],
+  "traversal_ramps": [],
+  "wall_segments": []
+}

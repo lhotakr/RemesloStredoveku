@@ -1,6 +1,7 @@
 #include "SequenceMarkers.h"
 
 #include "JsonUtils.h"
+#include "PathUtils.h"
 
 #include <fstream>
 #include <cmath>
@@ -72,6 +73,16 @@ namespace sequence
         RenameActions(definition.onSkipActions, oldId, newId);
     }
 
+    std::filesystem::path ResolveMapPath(const std::string& map)
+    {
+        if (map.empty()) return {};
+        std::filesystem::path path(map);
+        if (path.is_absolute()) return path.lexically_normal();
+        if (path.has_parent_path()) return (pathutils::ProjectRoot() / path).lexically_normal();
+        if (path.extension().empty()) path.replace_extension(".rvm");
+        return pathutils::MapsDir() / path;
+    }
+
     std::filesystem::path MarkerPathForMap(const std::filesystem::path& mapPath)
     {
         std::filesystem::path p = mapPath;
@@ -131,6 +142,12 @@ namespace sequence
                 return false;
             }
             f << root.dump(4) << "\n";
+            f.close();
+            if (!f)
+            {
+                if (outError) *outError = "Cannot save marker file: " + path.string();
+                return false;
+            }
             return true;
         }
         catch (const std::exception& e)

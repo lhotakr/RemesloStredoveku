@@ -1,4 +1,6 @@
 #include "ui/MedievalUI.h"
+#include "ui/SequenceTextOverlay.h"
+#include "game/sequence/SequenceRuntime.h"
 #include "game/DialogManager.h"
 #include "imgui_internal.h"
 #include "backends/imgui_impl_sdlrenderer2.h"
@@ -109,6 +111,38 @@ void TestNineSliceAndLayout()
         CHECK(rect.pos.y + rect.size.y <= 10 + size.y);
         CHECK(rect.size.y < size.y * 0.6f);
     }
+}
+
+void TestSequenceTextOverlay()
+{
+    Harness h(640, 360);
+    CHECK(sequenceui::FindTextFont("junicode").role == medieval::FontRole::Body);
+    CHECK(sequenceui::FindTextFont("missaali").role == medieval::FontRole::ChurchDocument);
+    CHECK(sequenceui::FindTextFont("unknown").role == medieval::FontRole::Fallback);
+    h.frame([]
+    {
+        auto* draw = ImGui::GetForegroundDrawList();
+        const ImVec2 position{110, 60};
+        const ImVec2 size{400, 220};
+        sequence::TextStyle style;
+        style.x = 1.0f;
+        style.y = 1.0f;
+        style.wrapWidth = 0.32f;
+        style.fontSize = 112.0f;
+        const std::string line = "A long subtitle wraps at the selected width and keeps every word visible.";
+        const std::string text = line + "\n" + line + "\n" + line;
+        sequenceui::DrawSequenceText(*draw, position, size, text, style);
+
+        const auto glyphColor = IM_COL32(245, 238, 220, 255);
+        const auto vertices = std::count_if(draw->VtxBuffer.begin(), draw->VtxBuffer.end(),
+            [&](const ImDrawVert& vertex) { return vertex.col == glyphColor; });
+        const auto characters = std::count_if(text.begin(), text.end(), [](char c) { return c != ' ' && c != '\n'; });
+        CHECK(vertices == characters * 4);
+    });
+    for (int x = 0; x < h.width; ++x)
+        CHECK(h.backgroundAt(x, 59) && h.backgroundAt(x, 280));
+    for (int y = 0; y < h.height; ++y)
+        CHECK(h.backgroundAt(109, y) && h.backgroundAt(510, y));
 }
 
 medieval::DialogueView Matej()
@@ -356,6 +390,7 @@ int main(int argc, char** argv)
         CHECK(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) == 0);
         CHECK((IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG) != 0);
         TestNineSliceAndLayout();
+        TestSequenceTextOverlay();
         TestFontsAndDialogue();
         TestButtonsAndDocuments();
         TestMissingAndCorruptAssets();

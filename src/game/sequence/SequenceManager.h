@@ -23,11 +23,13 @@ namespace sequence
         void stop();
         void update(float dt);
         void stepAction();
+        bool skipCurrentLine() { return m_runtime.skipCurrentLine(); }
         bool skip();
         void setPaused(bool paused) { m_runtime.setPaused(paused); }
 
         bool isRunning() const { return m_runtime.isRunning(); }
         Status status() const { return m_runtime.status(); }
+        std::optional<PlayerDestination> nextPlayerDestination() const { return m_runtime.nextPlayerDestination(); }
 
         const SequenceDefinition* find(const std::string& sequenceId) const;
         const std::vector<std::string>& ids() const { return m_ids; }

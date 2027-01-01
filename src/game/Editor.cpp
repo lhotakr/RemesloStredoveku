@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "Editor.h"
 #include "EditorHelpers.h"
+#include "terrain/FieldTiles.h"
 
 #include <algorithm>
 #include <random>
@@ -20,6 +21,27 @@
 #endif
 
 namespace fs = std::filesystem;
+
+static void FieldPreview(const TerrainTileset& tiles, const char* surface, int selection, int w, int h)
+{
+    constexpr int masks[3][3] = {{6, 14, 12}, {7, 15, 13}, {3, 11, 9}};
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    const auto* grass = tiles.pickFill("grass", selection);
+    for (int y = 0; y < 3; ++y)
+        for (int x = 0; x < 3; ++x)
+        {
+            const auto* field = tiles.pickFill(surface, fields::atlasVariant(masks[y][x], selection));
+            const ImVec2 pos(origin.x + 32 * x, origin.y + 32 * y);
+            for (const auto* tile : {grass, field})
+            {
+                if (!tile) continue;
+                const auto& r = tile->src;
+                ImGui::GetWindowDrawList()->AddImage((ImTextureID)tiles.atlas(), pos, ImVec2(pos.x + 32, pos.y + 32),
+                    ImVec2(float(r.x) / w, float(r.y) / h), ImVec2(float(r.x + r.w) / w, float(r.y + r.h) / h));
+            }
+        }
+    ImGui::Dummy(ImVec2(96, 96));
+}
 
 static uint32_t EditorMapHash2d(int x, int y, uint32_t seed = 1337u)
 {
@@ -237,15 +259,17 @@ void Editor::renderBrushPanelContents()
     int brushMode = (int)m_brushMode;
     ImGui::RadioButton("Terrain", &brushMode, (int)BrushMode::Terrain); ImGui::SameLine();
     ImGui::RadioButton("Nature", &brushMode, (int)BrushMode::NatureObjects); ImGui::SameLine();
-    ImGui::RadioButton("Tech", &brushMode, (int)BrushMode::TechObjects); ImGui::SameLine();
+    ImGui::RadioButton("Tech", &brushMode, (int)BrushMode::TechObjects);
     ImGui::RadioButton("Castles", &brushMode, (int)BrushMode::Castles); ImGui::SameLine();
     ImGui::RadioButton("Houses", &brushMode, (int)BrushMode::Houses); ImGui::SameLine();
-    ImGui::RadioButton("Decoration", &brushMode, (int)BrushMode::Decoration); ImGui::SameLine();
+    ImGui::RadioButton("Decoration", &brushMode, (int)BrushMode::Decoration);
 
 
     m_brushMode = (BrushMode)brushMode;
 
-    ImGui::Checkbox("Draw obj colliders", &m_drawObjColliders);
+    ImGui::Checkbox("Draw object zones", &m_drawObjColliders);
+    if (m_drawObjColliders)
+        ImGui::TextWrapped("Red = collision, cyan = walkable, yellow = fade.");
     ImGui::Separator();
 
     if (m_brushMode == BrushMode::Terrain)
@@ -266,12 +290,54 @@ void Editor::renderBrushPanelContents()
 
         if (m_terrainBrushMode == TerrainBrushMode::Simple)
         {
+            const bool field = fields::isField(m_brushTile);
+            const char* label = field ? fields::types[m_brushTile - fields::firstId].label : "Choose field";
+            if (ImGui::BeginCombo("Fields", label))
+            {
+                for (uint16_t id = fields::firstId; id <= fields::lastId; ++id)
+                {
+                    if (ImGui::Selectable(fields::types[id - fields::firstId].label, m_brushTile == id))
+                        m_brushTile = id;
+                }
+                ImGui::EndCombo();
+            }
             ImGui::Text("Brush size");
             ImGui::RadioButton("1", &m_brushSize, 1); ImGui::SameLine();
             ImGui::RadioButton("3", &m_brushSize, 3); ImGui::SameLine();
             ImGui::RadioButton("5", &m_brushSize, 5);
 
             ImGui::Checkbox("Randomize variants", &m_randomizeVariants);
+            if (fields::isField(m_brushTile))
+            {
+                ImGui::TextWrapped("Hover to preview the field. Click to paint a centre and its matching edges.");
+                const auto& type = fields::types[m_brushTile - fields::firstId];
+                int w = 1, h = 1;
+                SDL_QueryTexture(m_tileset.atlas(), nullptr, nullptr, &w, &h);
+                for (int i = 0; i < fields::fillCount; ++i)
+                {
+                    const auto* tile = m_tileset.pickFill(type.surface, fields::centre + i);
+                    if (!tile) continue;
+                    const auto& r = tile->src;
+                    const ImVec2 uv0(float(r.x) / w, float(r.y) / h);
+                    const ImVec2 uv1(float(r.x + r.w) / w, float(r.y + r.h) / h);
+                    if (i % 4 != 0) ImGui::SameLine();
+                    ImGui::PushID(i);
+                    if (ImGui::ImageButton("##centre", (ImTextureID)m_tileset.atlas(), ImVec2(40, 40), uv0, uv1))
+                    {
+                        m_fieldVariant = i;
+                        m_randomizeVariants = false;
+                    }
+                    if (!m_randomizeVariants && m_fieldVariant == i)
+                        ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
+                            IM_COL32(255, 220, 40, 255), 0, 0, 2);
+                    if (ImGui::BeginItemTooltip())
+                    {
+                        FieldPreview(m_tileset, type.surface, i, w, h);
+                        ImGui::EndTooltip();
+                    }
+                    ImGui::PopID();
+                }
+            }
         }
         else
         {
@@ -411,6 +477,7 @@ void Editor::renderBrushPanelContents()
         else if (m_brushMode == BrushMode::Decoration)
     {
         ImGui::Text("Decoration Objects");
+        ImGui::TextDisabled("Filter by bridge, fence, prop, ruin or piskovec.");
 
         ImGui::Checkbox("Ghost preview", &m_objGhost);
         ImGui::SameLine();
@@ -606,7 +673,7 @@ int Editor::selectedBrushObjectIndex() const
 
 void Editor::renderBrushGhost(const TerrainRenderer::View& view)
 {
-    if (!m_showBrushGhost)
+    if (!m_showBrushGhost || !m_objGhost)
         return;
 
     if (m_activeTab != EditorTab::Map)
@@ -656,6 +723,8 @@ void Editor::renderBrushGhost(const TerrainRenderer::View& view)
     SDL_SetTextureAlphaMod(tex, 160);
     gameobj::RenderObjectAtPivot(m_renderer, tex, def, sx, sy, previewScale);
     SDL_SetTextureAlphaMod(tex, 255);
+    if (m_drawObjColliders)
+        DrawObjectZones(m_renderer, def, sx, sy, previewScale);
 
     SDL_Rect anchorTileRect{
         tx * m_tileSize - view.camX,
@@ -776,63 +845,26 @@ void Editor::renderSelectedCompositePreview()
     ImGui::Text("ID: %s", g.id.c_str());
     ImGui::Text("Size: %d x %d", wTiles, hTiles);
 
-    const float cell = 36.0f;
-    const float pad = 2.0f;
+    if (g.overlayOnly)
+        ImGui::TextWrapped("Click to place over terrain. Right-click to erase one tile. No added collision.");
 
+    int w = 0, h = 0;
+    if (SDL_QueryTexture(m_tileset.atlas(), nullptr, nullptr, &w, &h) != 0) return;
+
+    constexpr float cell = 32.0f;
     const ImVec2 p = ImGui::GetCursorScreenPos();
-    const ImVec2 size(
-        wTiles * cell + (wTiles - 1) * pad,
-        hTiles * cell + (hTiles - 1) * pad
-    );
-
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, ImVec2(p.x + size.x, p.y + size.y), IM_COL32(20, 20, 20, 255));
-    dl->AddRect(p, ImVec2(p.x + size.x, p.y + size.y), IM_COL32(90, 90, 90, 255));
-
-    for (int yy = 0; yy < hTiles; ++yy)
+    const ImVec2 size(wTiles * cell, hTiles * cell);
+    auto* dl = ImGui::GetWindowDrawList();
+    dl->AddRectFilled(p, ImVec2(p.x + size.x, p.y + size.y), IM_COL32(40, 40, 40, 255));
+    for (int index : g.defIndices)
     {
-        for (int xx = 0; xx < wTiles; ++xx)
-        {
-            const float x = p.x + xx * (cell + pad);
-            const float y = p.y + yy * (cell + pad);
-
-            dl->AddRectFilled(
-                ImVec2(x, y),
-                ImVec2(x + cell, y + cell),
-                IM_COL32(40, 40, 40, 255));
-
-            dl->AddRect(
-                ImVec2(x, y),
-                ImVec2(x + cell, y + cell),
-                IM_COL32(110, 110, 110, 255));
-        }
+        const auto* tile = m_tileset.tileByIndex(index);
+        if (!tile) continue;
+        const float x = p.x + (tile->composite_x - g.minx) * cell;
+        const float y = p.y + (tile->composite_y - g.miny) * cell;
+        const auto& r = tile->src;
+        dl->AddImage((ImTextureID)m_tileset.atlas(), ImVec2(x, y), ImVec2(x + cell, y + cell),
+                     ImVec2(float(r.x) / w, float(r.y) / h), ImVec2(float(r.x + r.w) / w, float(r.y + r.h) / h));
     }
-
-    for (int defIdx : g.defIndices)
-    {
-        const auto* d = m_tileset.tileByIndex(defIdx);
-        if (!d)
-            continue;
-
-        const int gx = d->composite_x - g.minx;
-        const int gy = d->composite_y - g.miny;
-
-        if (gx < 0 || gy < 0 || gx >= wTiles || gy >= hTiles)
-            continue;
-
-        const float x = p.x + gx * (cell + pad);
-        const float y = p.y + gy * (cell + pad);
-
-        dl->AddRectFilled(
-            ImVec2(x + 1, y + 1),
-            ImVec2(x + cell - 1, y + cell - 1),
-            IM_COL32(70, 120, 80, 255));
-
-        dl->AddText(
-            ImVec2(x + 6, y + 8),
-            IM_COL32(255, 255, 255, 255),
-            d->surface.empty() ? "tile" : d->surface.c_str());
-    }
-
     ImGui::Dummy(size);
 }

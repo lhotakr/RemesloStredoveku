@@ -22,20 +22,20 @@
       "support_bottom_z": 0.0,
       "vertices": [
         [
-          -1.3356535391943352,
-          -5.913431802205034
+          -8.00898339913729,
+          -12.914361634029198
         ],
         [
-          49.36345881379766,
-          -5.833332777023315
+          58.06097897615426,
+          -12.633332520723343
         ],
         [
-          49.47299032694355,
-          13.436528161960275
+          59.47299032694353,
+          34.08842755594228
         ],
         [
-          -1.479388601731447,
-          13.590906143188477
+          -8.1551462929956,
+          35.17442360649319
         ]
       ],
       "wall_ambient": 1.0,
@@ -53,20 +53,20 @@
       "support_bottom_z": 0.0,
       "vertices": [
         [
-          -2.6818182468414307,
-          -6.409090548753738
+          -1.071703979747701,
+          -12.817966606660628
         ],
         [
-          2.9913029568826817,
-          -6.545454025268555
+          5.963932246325982,
+          -13.058619934825419
         ],
         [
-          3.0874564508226072,
-          14.409090042114258
+          5.139484286888614,
+          35.804799592609186
         ],
         [
-          -2.5856634920242088,
-          13.727272033691406
+          -1.505701634735634,
+          35.134863620098294
         ]
       ],
       "wall_ambient": 1.0,
@@ -84,20 +84,20 @@
       "support_bottom_z": 0.0,
       "vertices": [
         [
-          0.010510348882520226,
-          10.681818008422852
+          1.535316011900857,
+          29.22692971900723
         ],
         [
-          3.2797664648079676,
-          9.318181991577148
+          5.36474583792179,
+          26.82039212457132
         ],
         [
-          8.760578158897637,
-          14.454545974731445
+          11.78467227620575,
+          35.88501998088147
         ],
         [
-          3.0874564508226072,
-          14.545454025268555
+          5.139484286888614,
+          36.04545402526855
         ]
       ],
       "wall_ambient": 1.0,
@@ -139,8 +139,8 @@
       "id": "great_hall",
       "name": "Velká kamenná síň",
       "sky_ceiling": false,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": -1.0
     },
     "B": {
@@ -168,8 +168,8 @@
       "id": "raised_room",
       "name": "Vyvýšená světnice",
       "sky_ceiling": false,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": -1.0
     },
     "C": {
@@ -197,8 +197,8 @@
       "id": "cellar",
       "name": "Nízký sklep",
       "sky_ceiling": false,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": -1.0
     },
     "D": {
@@ -226,8 +226,8 @@
       "id": "gallery",
       "name": "Horní galerie",
       "sky_ceiling": false,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": -1.0
     },
     "E": {
@@ -255,8 +255,8 @@
       "id": "sector_69",
       "name": "Asphat Road(#69)",
       "sky_ceiling": true,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": 2.8
     },
     "O": {
@@ -284,16 +284,16 @@
       "id": "forest_clearing",
       "name": "Forest clearing",
       "sky_ceiling": true,
-      "slope_origin_x": 3.6482597937067567,
-      "slope_origin_y": 0.9099099024599333,
+      "slope_origin_x": 5.79637899676205,
+      "slope_origin_y": 11.981518233932306,
       "wall_height": 2.3
     }
   },
   "spawn": {
-    "angle_degrees": 8.606751959329216,
-    "pitch": -0.23496181562542925,
-    "x": 35.3554677193102,
-    "y": 1.526961524674431
+    "angle_degrees": 94.10035512367787,
+    "pitch": -0.14514024823904048,
+    "x": 1.9617353623519762,
+    "y": 10.360408852457093
   },
   "spawns": {},
   "sprites": [
@@ -326,8 +326,8 @@
       "texture_key": 270,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 5.658985738543077,
-      "y": 6.03759285307639,
+      "x": 8.151634636600676,
+      "y": 21.03082585016169,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -360,8 +360,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 34.0149257872595,
-      "y": 6.025225245031519,
+      "x": 41.36624943489021,
+      "y": 21.008999561221316,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -394,8 +394,8 @@
       "texture_key": 261,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 7.130847526113179,
-      "y": 12.22711002921993,
+      "x": 9.875693942216099,
+      "y": 31.954052863665815,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -428,8 +428,8 @@
       "texture_key": 256,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 29.096140533568544,
-      "y": 8.338738796284485,
+      "x": 35.604650376768106,
+      "y": 25.091875979523707,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -462,8 +462,8 @@
       "texture_key": 267,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 4.874977089086217,
-      "y": 12.102783822706606,
+      "x": 7.233289300649965,
+      "y": 31.73464263523848,
       "yaw_degrees": 0.0,
       "z_offset": -0.09000000357627869
     },
@@ -496,8 +496,8 @@
       "texture_key": 259,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 34.751225142426755,
-      "y": 11.334234317987931,
+      "x": 42.22871068343612,
+      "y": 30.378310554358976,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -530,8 +530,8 @@
       "texture_key": 269,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 4.658569541542353,
-      "y": 0.7595576372400235,
+      "x": 6.979801201903705,
+      "y": 11.716177355435065,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -564,8 +564,8 @@
       "texture_key": 269,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 4.8201087632840025,
-      "y": -4.510414739804014,
+      "x": 7.169019510862835,
+      "y": 2.415758115752981,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -598,8 +598,8 @@
       "texture_key": 272,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 9.573643797992819,
-      "y": 13.271342993165323,
+      "x": 12.73705339853408,
+      "y": 33.796909648056705,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -632,8 +632,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 19.2399257872595,
-      "y": 5.312725245031519,
+      "x": 24.059613407249795,
+      "y": 19.751583348351055,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -666,8 +666,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 41.9024257872595,
-      "y": 4.225225245031519,
+      "x": 50.60524041072871,
+      "y": 17.832369128706972,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -700,8 +700,8 @@
       "texture_key": 273,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 26.860602368786807,
-      "y": 1.0440088161414776,
+      "x": 32.986061859422804,
+      "y": 12.218175284025602,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -734,8 +734,8 @@
       "texture_key": 259,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 44.142731113060954,
-      "y": 10.45374548280713,
+      "x": 53.22941292270367,
+      "y": 28.824428538067615,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -768,8 +768,8 @@
       "texture_key": 271,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 23.821535698245572,
-      "y": 11.81160699523805,
+      "x": 29.426263502008947,
+      "y": 31.220775317805376,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -802,8 +802,8 @@
       "texture_key": 256,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 38.633640533568546,
-      "y": 8.876238796284484,
+      "x": 46.77636212726691,
+      "y": 26.04045312256617,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -836,8 +836,8 @@
       "texture_key": 274,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 14.005047206749751,
-      "y": 12.81116222165452,
+      "x": 17.927759719143317,
+      "y": 32.98478506847939,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -870,8 +870,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 41.814925787259504,
-      "y": 1.8252252450315183,
+      "x": 50.502747642375525,
+      "y": 13.596861885354585,
       "yaw_degrees": 0.0,
       "z_offset": -0.009999999776482582
     },
@@ -904,8 +904,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 37.4274257872595,
-      "y": -0.812274754968481,
+      "x": 45.363467400665,
+      "y": 8.942215904378802,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -938,8 +938,8 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 15.027425787259503,
-      "y": -1.024774754968481,
+      "x": 19.125318702245718,
+      "y": 8.567197033873654,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
     },
@@ -972,56 +972,87 @@
       "texture_key": 260,
       "voxel_depth": 0.0,
       "workshop": "",
-      "x": 10.814925787259503,
-      "y": 6.512725245031519,
+      "x": 14.191023997241626,
+      "y": 21.869336970027263,
       "yaw_degrees": 0.0,
       "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_12",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 4.0,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 276,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 1.0003727925066919,
+      "y": 34.797000885009766,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.1599999964237213
     }
   ],
   "textures": [
     {
-      "key": 84,
-      "path": "assets/Interior/sprite_torch.png"
+      "key": 276,
+      "name": "HouskaSprite",
+      "path": "assets/modern/HouskaSprite.png"
     },
     {
-      "key": 261,
-      "name": "DeadBush",
+      "key": 271,
+      "name": "MediumSpruceTree",
       "path": "assets/Objects/TreeAndStoneSprites.png",
       "source_rect": {
-        "h": 32,
-        "w": 47,
-        "x": 273,
-        "y": 659
+        "h": 121,
+        "w": 62,
+        "x": 109,
+        "y": 443
       }
     },
     {
-      "key": 71,
-      "path": "assets/Castles/Houska1400/cleared_ground.png"
+      "key": 52,
+      "path": "assets/Interior/wall_metal.png"
     },
     {
-      "key": 266,
-      "name": "Asphalt",
-      "path": "assets/modern/Asphalt.png"
+      "key": 49,
+      "path": "assets/Interior/wall_stone.png"
     },
     {
-      "key": 267,
-      "name": "Car",
-      "path": "assets/modern/Car.png"
+      "key": 75,
+      "path": "assets/Interior/sky_overcast.png"
     },
     {
-      "key": 70,
-      "path": "assets/Interior/floor_boards.png"
+      "key": 265,
+      "name": "FarWoodsTexture",
+      "path": "assets/modern/FarWoodsTexture.png"
     },
     {
-      "key": 264,
-      "name": "SmallLeafTree2Stump",
-      "path": "assets/Objects/TreeAndStoneSprites.png",
-      "source_rect": {
-        "h": 23,
-        "w": 30,
-        "x": 119,
-        "y": 201
-      }
+      "key": 88,
+      "path": "assets/Interior/sprite_crate.png"
+    },
+    {
+      "key": 66,
+      "path": "assets/Interior/sprite_barrel.png"
     },
     {
       "key": 269,
@@ -1035,10 +1066,6 @@
       }
     },
     {
-      "key": 66,
-      "path": "assets/Interior/sprite_barrel.png"
-    },
-    {
       "key": 270,
       "name": "MediumLeafTree1",
       "path": "assets/Objects/TreeAndStoneSprites.png",
@@ -1050,14 +1077,6 @@
       }
     },
     {
-      "key": 67,
-      "path": "assets/Interior/ceiling_beams.png"
-    },
-    {
-      "key": 51,
-      "path": "assets/Interior/wall_brick.png"
-    },
-    {
       "key": 268,
       "name": "Tree 1",
       "path": "assets/Objects/Decoration.png",
@@ -1066,50 +1085,6 @@
         "w": 233,
         "x": 745,
         "y": 1761
-      }
-    },
-    {
-      "key": 258,
-      "name": "smithing_skill_tree_atlas_2048",
-      "path": "assets/smithing/skill_tree_node_editor/assets/atlases/smithing_skill_tree_atlas_2048.png"
-    },
-    {
-      "key": 76,
-      "path": "assets/Castles/Houska1400/mixed_forest_tree.png"
-    },
-    {
-      "key": 50,
-      "path": "assets/Interior/wall_plaster.png"
-    },
-    {
-      "key": 262,
-      "name": "SmallLeafTree2Stump",
-      "path": "assets/Objects/TreeAndStoneSprites.png",
-      "source_rect": {
-        "h": 20,
-        "w": 22,
-        "x": 121,
-        "y": 346
-      }
-    },
-    {
-      "key": 1,
-      "path": "assets/Interior/wall_courtyard.png"
-    },
-    {
-      "key": 273,
-      "name": "Podivná motyka",
-      "path": "assets/data/items/artifact_hoe.png"
-    },
-    {
-      "key": 274,
-      "name": "Logs",
-      "path": "assets/Objects/Decoration.png",
-      "source_rect": {
-        "h": 72,
-        "w": 165,
-        "x": 448,
-        "y": 1050
       }
     },
     {
@@ -1124,8 +1099,8 @@
       }
     },
     {
-      "key": 80,
-      "path": "assets/Interior/ceiling_plaster.png"
+      "key": 51,
+      "path": "assets/Interior/wall_brick.png"
     },
     {
       "key": 257,
@@ -1139,40 +1114,8 @@
       }
     },
     {
-      "key": 88,
-      "path": "assets/Interior/sprite_crate.png"
-    },
-    {
-      "key": 265,
-      "name": "FarWoodsTexture",
-      "path": "assets/modern/FarWoodsTexture.png"
-    },
-    {
-      "key": 75,
-      "path": "assets/Interior/sky_overcast.png"
-    },
-    {
-      "key": 49,
-      "path": "assets/Interior/wall_stone.png"
-    },
-    {
-      "key": 52,
-      "path": "assets/Interior/wall_metal.png"
-    },
-    {
-      "key": 271,
-      "name": "MediumSpruceTree",
-      "path": "assets/Objects/TreeAndStoneSprites.png",
-      "source_rect": {
-        "h": 121,
-        "w": 62,
-        "x": 109,
-        "y": 443
-      }
-    },
-    {
-      "key": 68,
-      "path": "assets/Interior/door_wood.png"
+      "key": 80,
+      "path": "assets/Interior/ceiling_plaster.png"
     },
     {
       "key": 82,
@@ -1216,6 +1159,10 @@
       }
     },
     {
+      "key": 68,
+      "path": "assets/Interior/door_wood.png"
+    },
+    {
       "key": 263,
       "name": "Tree 3",
       "path": "assets/Objects/Decoration.png",
@@ -1225,6 +1172,99 @@
         "x": 1182,
         "y": 1622
       }
+    },
+    {
+      "key": 275,
+      "name": "Malý batůžek",
+      "path": "assets/data/items/backpack_modern_small.png"
+    },
+    {
+      "key": 264,
+      "name": "SmallLeafTree2Stump",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 23,
+        "w": 30,
+        "x": 119,
+        "y": 201
+      }
+    },
+    {
+      "key": 70,
+      "path": "assets/Interior/floor_boards.png"
+    },
+    {
+      "key": 273,
+      "name": "Podivná motyka",
+      "path": "assets/data/items/artifact_hoe.png"
+    },
+    {
+      "key": 267,
+      "name": "Car",
+      "path": "assets/modern/Car.png"
+    },
+    {
+      "key": 266,
+      "name": "Asphalt",
+      "path": "assets/modern/Asphalt.png"
+    },
+    {
+      "key": 71,
+      "path": "assets/Castles/Houska1400/cleared_ground.png"
+    },
+    {
+      "key": 274,
+      "name": "Logs",
+      "path": "assets/Objects/Decoration.png",
+      "source_rect": {
+        "h": 72,
+        "w": 165,
+        "x": 448,
+        "y": 1050
+      }
+    },
+    {
+      "key": 261,
+      "name": "DeadBush",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 32,
+        "w": 47,
+        "x": 273,
+        "y": 659
+      }
+    },
+    {
+      "key": 84,
+      "path": "assets/Interior/sprite_torch.png"
+    },
+    {
+      "key": 258,
+      "name": "smithing_skill_tree_atlas_2048",
+      "path": "assets/smithing/skill_tree_node_editor/assets/atlases/smithing_skill_tree_atlas_2048.png"
+    },
+    {
+      "key": 76,
+      "path": "assets/Castles/Houska1400/mixed_forest_tree.png"
+    },
+    {
+      "key": 50,
+      "path": "assets/Interior/wall_plaster.png"
+    },
+    {
+      "key": 262,
+      "name": "SmallLeafTree2Stump",
+      "path": "assets/Objects/TreeAndStoneSprites.png",
+      "source_rect": {
+        "h": 20,
+        "w": 22,
+        "x": 121,
+        "y": 346
+      }
+    },
+    {
+      "key": 1,
+      "path": "assets/Interior/wall_courtyard.png"
     }
   ],
   "traversal_ramps": [],

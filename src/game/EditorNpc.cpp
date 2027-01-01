@@ -151,8 +151,12 @@ bool Editor::saveNpcsForMap(const std::string& mapPath)
 
 bool Editor::loadNpcsForMap(const std::string& mapPath)
 {
-    m_npcSpawns.clear();
+    return readNpcSpawns(mapPath, m_npcSpawns);
+}
 
+bool Editor::readNpcSpawns(const std::string& mapPath, std::vector<NpcSpawn>& spawns)
+{
+    spawns.clear();
     fs::path p(mapPath);
     p.replace_extension(".npcs.json");
 
@@ -187,7 +191,7 @@ bool Editor::loadNpcsForMap(const std::string& mapPath)
         npc.hp = jn.value("hp", 100);
         npc.mood = jn.value("mood", 50);
 
-        m_npcSpawns.push_back(std::move(npc));
+        spawns.push_back(std::move(npc));
     }
 
     return true;

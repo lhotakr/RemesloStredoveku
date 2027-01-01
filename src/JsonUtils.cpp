@@ -1,5 +1,7 @@
 #include "JsonUtils.h"
 
+#include <cerrno>
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 
@@ -85,6 +87,70 @@ namespace
 
 namespace jsonutils
 {
+    std::string NextCopyId(std::string id, std::initializer_list<std::filesystem::path> directories)
+    {
+        for (char& ch : id)
+            if (!(ch >= 'a' && ch <= 'z') && !(ch >= 'A' && ch <= 'Z') &&
+                !(ch >= '0' && ch <= '9') && ch != '-' && ch != '_')
+                ch = '_';
+        const std::string base = id.substr(0, 200) + "_copy";
+        const auto exists = [&](const std::string& candidate)
+        {
+            for (const auto& directory : directories)
+            {
+                std::error_code ec;
+                const auto status = std::filesystem::symlink_status(directory / (candidate + ".json"), ec);
+                if (std::filesystem::exists(status))
+                    return true;
+            }
+            return false;
+        };
+        std::string candidate = base;
+        for (int number = 2; exists(candidate); ++number)
+            candidate = base + '_' + std::to_string(number);
+        return candidate;
+    }
+
+    bool CreateJsonFile(const std::filesystem::path& path, const nlohmann::json& document, std::string& error)
+    {
+        std::string text;
+        try { text = document.dump(2) + '\n'; }
+        catch (const std::exception& ex) { error = ex.what(); return false; }
+
+        std::error_code ec;
+        if (path.has_parent_path())
+            std::filesystem::create_directories(path.parent_path(), ec);
+        if (ec)
+        {
+            error = "Cannot create directory: " + path.parent_path().string() + " | " + ec.message();
+            return false;
+        }
+
+#ifdef _WIN32
+        std::FILE* file = _wfopen(path.c_str(), L"wbx");
+#else
+        std::FILE* file = std::fopen(path.c_str(), "wbx");
+#endif
+        if (!file)
+        {
+            const std::error_code openError(errno, std::generic_category());
+            error = "Cannot create file: " + path.string() + " | " + openError.message();
+            return false;
+        }
+
+        const bool written = std::fwrite(text.data(), 1, text.size(), file) == text.size();
+        const bool closed = std::fclose(file) == 0;
+        if (!written || !closed)
+        {
+            error = "Cannot write file: " + path.string();
+            std::filesystem::remove(path, ec);
+            if (ec) error += " | Cannot remove incomplete file: " + ec.message();
+            return false;
+        }
+        error.clear();
+        return true;
+    }
+
     bool ReadTextFileUtf8Safe(const std::string& path, std::string& outText, std::string& outError)
     {
         std::string raw;

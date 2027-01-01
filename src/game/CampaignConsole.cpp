@@ -260,8 +260,9 @@ void Campaign::debugAdvanceTimeMinutes(int totalMinutes)
         feastTags);
 
     std::ostringstream ss;
-    ss << "Debug skip +" << totalMinutes << " min -> "
-       << m_gameTime.formatDateCz() << " " << m_gameTime.formatTime()
+    ss << "Debug skip +" << totalMinutes << " min -> ";
+    if (isIntroCompleted()) ss << m_gameTime.formatDateCz() << ' ';
+    ss << m_gameTime.formatTime()
        << " | HP=" << (int)std::lround(m_player.stats.condition.health)
        << " NUT=" << (int)std::lround(m_player.stats.condition.nutrition)
        << " HYD=" << (int)std::lround(m_player.stats.condition.hydration)
@@ -358,6 +359,22 @@ void Campaign::executeConsoleCommand(const std::string& cmd)
     float value = 0.0f;
 
     iss >> a;
+
+    if (a == "intro")
+    {
+        iss >> b;
+        if (b == "complete")
+            completeIntro();
+        else if (b == "reset")
+            m_storyFlags.erase("intro_completed");
+        else if (!b.empty())
+        {
+            consoleLog("Použití: intro [complete|reset]");
+            return;
+        }
+        consoleLog(isIntroCompleted() ? "Intro dokončeno. Datum je viditelné." : "Intro čeká na dokončení. Datum je skryté.");
+        return;
+    }
 
     if (a == "skip" || a == "advance" || a == "wait")
     {
@@ -822,7 +839,7 @@ void Campaign::executeConsoleCommand(const std::string& cmd)
             }
             m_sequenceManager.reload();
             setStoryFlag(id + "_started");
-            if (m_sequenceManager.start(id, *this))
+            if (id == "intro_houska" ? startNewGameIntro() : m_sequenceManager.start(id, *this))
                 consoleLog("Sequence started: " + id);
             else
                 consoleLog("Sequence start failed: " + id);
@@ -980,6 +997,7 @@ void Campaign::executeConsoleCommand(const std::string& cmd)
         consoleLog("set volume 20");
         consoleLog("set time 22:00");
         consoleLog("set date 14.12.1400");
+        consoleLog("intro [complete|reset]");
         consoleLog("skip 8          // posune o 8 hodin a spusti potreby/otravu");
         consoleLog("skip 30m        // posune o 30 minut");
         consoleLog("skip 2d         // posune o 2 dny");

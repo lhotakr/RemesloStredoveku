@@ -1,4 +1,5 @@
 #pragma once
+#include "QuestDefinition.h"
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -117,15 +118,7 @@ struct EditorUndoState
 };
 
 // Quests
-struct EditorQuestDef
-{
-    std::string id;
-    std::string title;
-    std::string description;
-    std::string startedFlag;
-    std::string readyFlag;
-    std::string doneFlag;
-};
+using EditorQuestDef = quest::Definition;
 
 // Foraging - herbs & fungi
 

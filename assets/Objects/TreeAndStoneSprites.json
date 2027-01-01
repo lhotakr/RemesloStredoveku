@@ -2077,7 +2077,7 @@
         "y": 28
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 28,
         "w": 29,
@@ -2190,7 +2190,7 @@
         "y": 18
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 18,
         "w": 29,
@@ -2217,7 +2217,7 @@
         "y": 13
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 14,
         "w": 14,
@@ -2244,7 +2244,7 @@
         "y": 28
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 28,
         "w": 49,
@@ -2438,14 +2438,22 @@
         "y": 3
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 35,
         "w": 45,
         "x": 542,
         "y": 640
       },
-      "tags": []
+      "tags": [],
+      "walkable_rects": [
+        {
+          "h": 1.0,
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
     },
     {
       "collider": {
@@ -2463,14 +2471,22 @@
         "y": 3
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 42,
         "w": 50,
         "x": 585,
         "y": 660
       },
-      "tags": []
+      "tags": [],
+      "walkable_rects": [
+        {
+          "h": 1.0,
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
     },
     {
       "collider": {
@@ -2532,7 +2548,7 @@
         "y": 2
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 25,
         "w": 27,
@@ -2625,7 +2641,7 @@
         "y": 3
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 32,
         "w": 42,
@@ -2979,7 +2995,7 @@
         "y": 1
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 16,
         "w": 16,
@@ -3004,7 +3020,7 @@
         "y": 1
       },
       "scale": 1.0,
-      "solid": true,
+      "solid": false,
       "src": {
         "h": 17,
         "w": 22,

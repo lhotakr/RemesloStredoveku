@@ -1,0 +1,870 @@
+{
+  "default_solid_texture_key": 49,
+  "doors": [],
+  "eye_height": 1.15,
+  "fov_degrees": 66.0,
+  "geometry_mode": "legacy_grid",
+  "grid_codes": [
+    [
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      49
+    ],
+    [
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49
+    ]
+  ],
+  "id": "intro_matej_shelter",
+  "name": "U Matějova ohně",
+  "polygon_sectors": [],
+  "sector_codes": [
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ]
+  ],
+  "sector_grid": [
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA",
+    "AAAAAAAAA"
+  ],
+  "sectors": {
+    "A": {
+      "ambient": 0.6700000166893005,
+      "boundary_texture_key": 257,
+      "ceiling_color": [
+        24,
+        22,
+        20
+      ],
+      "ceiling_height": 2.65,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 256,
+      "code": 65,
+      "floor_color": [
+        54,
+        40,
+        28
+      ],
+      "floor_height": 0.0,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 258,
+      "id": "sector_A",
+      "name": "SvetniceSektor",
+      "sky_ceiling": false,
+      "slope_origin_x": 0.0,
+      "slope_origin_y": 0.0,
+      "wall_height": -1.0
+    },
+    "B": {
+      "ambient": 1.08,
+      "boundary_texture_key": 257,
+      "ceiling_color": [
+        90,
+        80,
+        66
+      ],
+      "ceiling_height": 1.25,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 80,
+      "code": 66,
+      "floor_color": [
+        82,
+        54,
+        34
+      ],
+      "floor_height": 0.22,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 70,
+      "id": "raised_room",
+      "name": "Vyvýšená světnice",
+      "sky_ceiling": false,
+      "slope_origin_x": 0.0,
+      "slope_origin_y": 0.0,
+      "wall_height": -1.0
+    },
+    "C": {
+      "ambient": 0.52,
+      "boundary_texture_key": 49,
+      "ceiling_color": [
+        22,
+        22,
+        23
+      ],
+      "ceiling_height": 0.72,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 67,
+      "code": 67,
+      "floor_color": [
+        42,
+        42,
+        39
+      ],
+      "floor_height": -0.35,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 83,
+      "id": "cellar",
+      "name": "Nízký sklep",
+      "sky_ceiling": false,
+      "slope_origin_x": 0.0,
+      "slope_origin_y": 0.0,
+      "wall_height": -1.0
+    },
+    "D": {
+      "ambient": 0.82,
+      "boundary_texture_key": 51,
+      "ceiling_color": [
+        24,
+        22,
+        20
+      ],
+      "ceiling_height": 1.75,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 67,
+      "code": 68,
+      "floor_color": [
+        54,
+        40,
+        28
+      ],
+      "floor_height": 0.55,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 70,
+      "id": "gallery",
+      "name": "Horní galerie",
+      "sky_ceiling": false,
+      "slope_origin_x": 0.0,
+      "slope_origin_y": 0.0,
+      "wall_height": -1.0
+    },
+    "O": {
+      "ambient": 1.1,
+      "boundary_texture_key": 53,
+      "ceiling_color": [
+        88,
+        105,
+        120
+      ],
+      "ceiling_height": 12.0,
+      "ceiling_slope_x": 0.0,
+      "ceiling_slope_y": 0.0,
+      "ceiling_texture_key": 75,
+      "code": 79,
+      "floor_color": [
+        72,
+        68,
+        58
+      ],
+      "floor_height": 0.0,
+      "floor_slope_x": 0.0,
+      "floor_slope_y": 0.0,
+      "floor_texture_key": 89,
+      "id": "outdoor",
+      "name": "Venkovní dvůr",
+      "sky_ceiling": true,
+      "slope_origin_x": 0.0,
+      "slope_origin_y": 0.0,
+      "wall_height": 2.8
+    }
+  },
+  "spawn": {
+    "angle_degrees": -86.59164956837984,
+    "pitch": -0.04,
+    "x": 6.0977482198247985,
+    "y": 6.2955471430869485
+  },
+  "spawns": {},
+  "sprites": [
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "supper_table",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.0,
+      "light_height": 0.0,
+      "light_intensity": 0.0,
+      "light_radius": 0.0,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.8299999833106995,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 271,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 4.863636493682861,
+      "y": 3.7045453786849976,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Chest",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.0,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 259,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 1.780074247753216,
+      "y": 1.343475305313178,
+      "yaw_degrees": 0.0,
+      "z_offset": -0.10000000149011612
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "furnace",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.190000057220459,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 260,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 6.9259518847090735,
+      "y": 1.290510066358313,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Herbs",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 1.0,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 266,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 4.215000152587891,
+      "y": 1.0329999923706055,
+      "yaw_degrees": 0.0,
+      "z_offset": 1.2799999713897705
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Beam",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 2.4800000190734863,
+      "solid": true,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 261,
+      "voxel_depth": 0.09000000357627869,
+      "workshop": "",
+      "x": 4.737316672831329,
+      "y": 1.1464873340895743,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.0
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Shelf",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.6700000166893005,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 265,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 2.6314644184649145,
+      "y": 1.0792855329311193,
+      "yaw_degrees": 0.0,
+      "z_offset": 1.059999942779541
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Chair",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.6499999761581421,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 264,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 3.677000045776367,
+      "y": 3.178999900817871,
+      "yaw_degrees": 0.0,
+      "z_offset": -0.019999999552965164
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Bowl",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.3499999940395355,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 268,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 3.0460000038146973,
+      "y": 1.246999979019165,
+      "yaw_degrees": 0.0,
+      "z_offset": 1.5399999618530273
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "Jug",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.6499999761581421,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 267,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 2.7139999866485596,
+      "y": 1.6829999685287476,
+      "yaw_degrees": 0.0,
+      "z_offset": 1.4600000381469727
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_1",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.8600000143051147,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 270,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 5.51800012588501,
+      "y": 1.0560676239297138,
+      "yaw_degrees": 0.0,
+      "z_offset": 0.3400000035762787
+    },
+    {
+      "action": "",
+      "animated": false,
+      "animation_max_fps": 12.0,
+      "animation_min_fps": 7.0,
+      "emits_light": false,
+      "floor_depth": 0.0,
+      "floor_width": 0.0,
+      "id": "interior_object_2",
+      "interaction_label": "",
+      "light_color": [
+        255,
+        150,
+        72
+      ],
+      "light_flicker": 0.18,
+      "light_height": 0.55,
+      "light_intensity": 0.85,
+      "light_radius": 3.2,
+      "random_animation": true,
+      "render_mode": "billboard",
+      "scale": 0.6499999761581421,
+      "solid": false,
+      "station": "",
+      "target_interior": "",
+      "target_spawn": "",
+      "texture_key": 264,
+      "voxel_depth": 0.0,
+      "workshop": "",
+      "x": 5.876999855041504,
+      "y": 3.128999948501587,
+      "yaw_degrees": 0.0,
+      "z_offset": -0.019999999552965164
+    }
+  ],
+  "textures": [
+    {
+      "key": 271,
+      "name": "HutTable",
+      "path": "assets/Interior/Hut/HutTable.png"
+    },
+    {
+      "key": 51,
+      "path": "assets/Interior/wall_brick.png"
+    },
+    {
+      "key": 262,
+      "name": "HutBench",
+      "path": "assets/Interior/Hut/HutBench.png"
+    },
+    {
+      "key": 1,
+      "path": "assets/Interior/wall_plaster.png"
+    },
+    {
+      "key": 66,
+      "path": "assets/Interior/sprite_barrel.png"
+    },
+    {
+      "key": 269,
+      "name": "HutBasket",
+      "path": "assets/Interior/Hut/HutBasket.png"
+    },
+    {
+      "key": 80,
+      "path": "assets/Interior/ceiling_plaster.png"
+    },
+    {
+      "key": 257,
+      "name": "HutWall",
+      "path": "assets/Interior/Hut/HutWall.png"
+    },
+    {
+      "key": 256,
+      "name": "RoofInside",
+      "path": "assets/Interior/Hut/RoofInside.png"
+    },
+    {
+      "key": 70,
+      "path": "assets/Interior/floor_boards.png"
+    },
+    {
+      "key": 88,
+      "path": "assets/Interior/sprite_crate.png"
+    },
+    {
+      "key": 265,
+      "name": "HutShelf",
+      "path": "assets/Interior/Hut/HutShelf.png"
+    },
+    {
+      "key": 75,
+      "path": "assets/Interior/sky_overcast.png"
+    },
+    {
+      "key": 49,
+      "path": "assets/Interior/wall_stone.png"
+    },
+    {
+      "key": 261,
+      "name": "HutBeam",
+      "path": "assets/Interior/Hut/HutBeam.png"
+    },
+    {
+      "key": 84,
+      "path": "assets/Castles/Houska1400/campfire.png"
+    },
+    {
+      "key": 258,
+      "name": "HutFloor",
+      "path": "assets/Interior/Hut/HutFloor.png"
+    },
+    {
+      "key": 50,
+      "path": "assets/Interior/wall_plaster.png"
+    },
+    {
+      "key": 83,
+      "path": "assets/Interior/floor_stone.png"
+    },
+    {
+      "key": 260,
+      "name": "HutFurnace",
+      "path": "assets/Interior/Hut/HutFurnace.png"
+    },
+    {
+      "key": 52,
+      "path": "assets/Interior/wall_metal.png"
+    },
+    {
+      "key": 82,
+      "path": "assets/Interior/sprite_stairs.png"
+    },
+    {
+      "key": 259,
+      "name": "HutChest",
+      "path": "assets/Interior/Hut/HutChest.png"
+    },
+    {
+      "key": 264,
+      "name": "HutChair",
+      "path": "assets/Interior/Hut/HutChair.png"
+    },
+    {
+      "key": 68,
+      "path": "assets/Interior/door_wood.png"
+    },
+    {
+      "key": 263,
+      "name": "HutHerbs",
+      "path": "assets/Interior/Hut/HutHerbs.png"
+    },
+    {
+      "key": 266,
+      "name": "HutOnion",
+      "path": "assets/Interior/Hut/HutOnion.png"
+    },
+    {
+      "key": 267,
+      "name": "HutBowlJug",
+      "path": "assets/Interior/Hut/HutBowlJug.png"
+    },
+    {
+      "key": 268,
+      "name": "HutBowlEmpty",
+      "path": "assets/Interior/Hut/HutBowlEmpty.png"
+    },
+    {
+      "key": 270,
+      "name": "HutCloth",
+      "path": "assets/Interior/Hut/HutCloth.png"
+    }
+  ],
+  "traversal_ramps": [],
+  "wall_segments": []
+}

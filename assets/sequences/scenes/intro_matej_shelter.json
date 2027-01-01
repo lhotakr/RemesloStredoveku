@@ -1,0 +1,86 @@
+{
+  "actors": [
+    {
+      "animation": "idle_right",
+      "character": "patrik",
+      "id": "karel",
+      "marker": "karel_hearth",
+      "scale": 1.78
+    },
+    {
+      "animation": "idle_left",
+      "character": "matej",
+      "id": "matej",
+      "marker": "matej_hearth",
+      "scale": 2.35
+    }
+  ],
+  "camera": {
+    "marker": "shelter_camera"
+  },
+  "id": "intro_matej_shelter",
+  "interior": "intro_matej_shelter",
+  "markers": [
+    {
+      "angle_degrees": -90.0,
+      "id": "shelter_camera",
+      "pitch": -0.03500000014901161,
+      "type": "camera",
+      "x": 4.5,
+      "y": 6.099999904632568,
+      "z": 1.149999976158142
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "karel_hearth",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 4.027029991149902,
+      "y": 3.7945070266723633,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "matej_hearth",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 6.047563076019287,
+      "y": 3.4545459747314453,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "bowl",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 3.9803645610809326,
+      "y": 0.4030318260192871,
+      "z": 0.0
+    },
+    {
+      "angle_degrees": 0.0,
+      "id": "drink",
+      "pitch": 0.0,
+      "type": "sequence",
+      "x": 5.194001197814941,
+      "y": -3.147217035293579,
+      "z": 0.0
+    }
+  ],
+  "props": [
+    {
+      "id": "misa",
+      "marker": "bowl",
+      "scale": 0.28,
+      "texture": "assets/data/items/bowl_wood.png",
+      "z_offset": 0.46
+    },
+    {
+      "id": "voda",
+      "marker": "drink",
+      "scale": 0.3,
+      "texture": "assets/data/items/waterskin_basic.png",
+      "z_offset": 0.46
+    }
+  ]
+}

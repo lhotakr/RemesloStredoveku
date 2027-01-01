@@ -22,15 +22,24 @@ static std::string FileNameOnlyLower(const std::string& path)
     return s;
 }
 
-static bool ObjectFromSourceFile(const gameobj::ObjectDef& o, const char* fileName)
+const char* ObjectCategoryLabel(const gameobj::ObjectDef& o)
 {
-    return FileNameOnlyLower(o.sourceFile) == FileNameOnlyLower(fileName);
+    if (!o.has_sprite) return "tech";
+
+    const auto file = FileNameOnlyLower(o.sourceFile);
+    if (file == "treeandstonesprites.json") return "nature";
+    if (file == "castleobjects.json") return "castle";
+    if (file == "houses.json" || file == "blatcebuildings.json") return "house";
+    if (file == "decoration.json" || file == "blatcebridges.json" ||
+        file == "blatcefences_v2.json" || file == "blatceprops.json" ||
+        file == "blatceruins.json" || file == "piskovec_v3.json") return "decoration";
+    return "object";
 }
 
 static std::vector<int> BuildVisibleSortedObjectIndices(
     const gameobj::ObjectCatalog& cat,
     const std::string& filter,
-    const char* sourceFile)
+    const std::string& category)
 {
     std::vector<int> out;
     const auto& defs = cat.Objects();
@@ -39,8 +48,10 @@ static std::vector<int> BuildVisibleSortedObjectIndices(
     {
         const auto& o = defs[i];
         if (!o.has_sprite) continue;
-        if (!ObjectFromSourceFile(o, sourceFile)) continue;
-        if (!ContainsNoCase(o.id + " " + o.name, filter)) continue;
+        if (ObjectCategoryLabel(o) != category) continue;
+        if (!ContainsNoCase(o.id + " " + o.name, filter) &&
+            std::none_of(o.tags.begin(), o.tags.end(), [&](const auto& tag) { return ContainsNoCase(tag, filter); }))
+            continue;
 
         out.push_back(i);
     }
@@ -68,7 +79,7 @@ std::vector<int> BuildNatureObjectIndices(
     const gameobj::ObjectCatalog& cat,
     const char* filter)
 {
-    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "TreeAndStoneSprites.json");
+    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "nature");
 }
 
 int FindNthTechObject(
@@ -99,21 +110,21 @@ std::vector<int> BuildCastleObjectIndices(
     const gameobj::ObjectCatalog& cat,
     const char* filter)
 {
-    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "CastleObjects.json");
+    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "castle");
 }
 
 std::vector<int> BuildDecorationObjectIndices(
     const gameobj::ObjectCatalog& cat,
     const char* filter)
 {
-    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "Decoration.json");
+    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "decoration");
 }
 
 std::vector<int> BuildHouseObjectIndices(
     const gameobj::ObjectCatalog& cat,
     const char* filter)
 {
-    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "Houses.json");
+    return BuildVisibleSortedObjectIndices(cat, filter ? filter : "", "house");
 }
 
 ImVec2 WorldToScreen(float worldX, float worldY, int camX, int camY, float zoom)
@@ -124,21 +135,17 @@ ImVec2 WorldToScreen(float worldX, float worldY, int camX, int camY, float zoom)
     );
 }
 
-const char* ObjectCategoryLabel(const gameobj::ObjectDef& o)
+void DrawObjectZones(SDL_Renderer* renderer, const gameobj::ObjectDef& def, int sx, int sy, float scale)
 {
-    if (!o.has_sprite)
-        return "tech";
-
-    if (ObjectFromSourceFile(o, "TreeAndStoneSprites.json"))
-        return "nature";
-    if (ObjectFromSourceFile(o, "Houses.json"))
-        return "house";
-    if (ObjectFromSourceFile(o, "CastleObjects.json"))
-        return "castle";
-    if (ObjectFromSourceFile(o, "Decoration.json"))
-        return "decoration";
-
-    return "object";
+    auto draw = [&](const std::vector<SDL_Rect>& rects, SDL_Color color)
+    {
+        SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, 255);
+        for (const SDL_Rect& r : rects)
+            SDL_RenderDrawRect(renderer, &r);
+    };
+    draw(gameobj::GetWorldFadeRects(def, sx, sy, scale), {255, 220, 40});
+    draw(gameobj::GetWorldWalkableRects(def, sx, sy, scale), {0, 220, 255});
+    draw(gameobj::GetWorldColliderRects(def, sx, sy, scale), {255, 70, 70});
 }
 
 SDL_Texture* loadTextureFile(SDL_Renderer* renderer, const std::string& path)

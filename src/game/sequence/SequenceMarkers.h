@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace sequence
@@ -18,7 +19,11 @@ namespace sequence
         float z = 0.0f;
         float angleDegrees = 0.0f;
         float pitch = 0.0f;
+        bool operator==(const SequenceMarker&) const = default;
     };
+
+    using MapMarkerSets = std::unordered_map<std::string, std::vector<SequenceMarker>>;
+    std::filesystem::path ResolveMapPath(const std::string& map);
 
     SequenceMarker MarkerFromJson(const nlohmann::json& value);
     nlohmann::json MarkerToJson(const SequenceMarker& marker);
