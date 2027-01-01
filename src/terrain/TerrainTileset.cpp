@@ -1,4 +1,5 @@
 #include "TerrainTileset.h"
+#include "TileMap.h"
 
 #include <SDL_image.h>
 #include <nlohmann/json.hpp>
@@ -210,6 +211,48 @@ const TerrainTileset::TerrainTileDef* TerrainTileset::tileByIndex(int defIdx) co
     return &m_tilesAll[defIdx];
 }
 
+const TerrainTileset::TerrainTileDef* TerrainTileset::collisionTileAt(const TileMap& map, int x, int y) const
+{
+    const int baseId = map.get(x, y);
+    if (baseId <= 0)
+        return nullptr;
+
+    const uint16_t overrideId = map.getOverride(x, y);
+    // A decorative overlay must not remove the collision of the terrain below it.
+    if (overrideId > 0)
+    {
+        const auto* tile = tileByIndex(overrideId - 1);
+        if (tile && (tile->layer != "override" || tile->hasCollision))
+            return tile;
+    }
+
+    std::string surface;
+    switch (baseId)
+    {
+    case 1: surface = "grass"; break;
+    case 2: surface = "water"; break;
+    case 3: surface = "mud";   break;
+    case 4: surface = "cliff"; break;
+    default:
+        return nullptr;
+    }
+
+    const int varIndex = (int)map.getVar(x, y);
+    return pickFill(surface, varIndex);
+}
+
+void TerrainTileset::stampOverlay(TileMap& map, const CompositeGroup& group, int x, int y) const
+{
+    if (!group.overlayOnly) return;
+    for (int index : group.defIndices)
+    {
+        const auto* tile = tileByIndex(index);
+        if (!tile) continue;
+        map.setOverride(x + tile->composite_x - group.minx, y + tile->composite_y - group.miny,
+                        static_cast<uint16_t>(index + 1));
+    }
+}
+
 void TerrainTileset::rebuildLookups()
 {
     m_fillIndicesBySurface.clear();
@@ -320,6 +363,7 @@ std::vector<TerrainTileset::CompositeGroup> TerrainTileset::buildCompositeGroups
             g.maxy = std::max(g.maxy, d.composite_y);
         }
 
+        if (d.layer != "override") out[gi].overlayOnly = false;
         out[gi].defIndices.push_back(i);
     }
 

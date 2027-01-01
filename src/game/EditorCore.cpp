@@ -1,5 +1,6 @@
 #include "Editor.h"
 #include "EditorHelpers.h"
+#include "terrain/FieldTiles.h"
 #include "PathUtils.h"
 
 #include <algorithm>
@@ -285,37 +286,18 @@ bool Editor::init(SDL_Window* window, SDL_Renderer* renderer)
     if (!m_tileset.loadFromJson(
         m_renderer,
         "assets/Tileset/terrain_tiles.json",
-        "assets/Tileset/terrain_atlas.png"))
+        "assets/Tileset/terrain_atlas_old.png"))
     {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tileset error",
-            "terrain_tiles.json / terrain_atlas.png load failed", m_window);
+            "terrain_tiles.json / terrain_atlas_old.png load failed", m_window);
         return false;
     }
 
     {
         std::string err;
-        if (!m_objCatalog.LoadFromFile("assets/Objects/TreeAndStoneSprites.json", &err)) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error (TreeAndStoneSprites)", err.c_str(), m_window);
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile("assets/Objects/TechObjects.json", &err)) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error (TechObjects)", err.c_str(), m_window);
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile("assets/Objects/CastleObjects.json", &err)) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error (CastleObjects)", err.c_str(), m_window);
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile("assets/Objects/Houses.json", &err)) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error (Houses)", err.c_str(), m_window);
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile("assets/Objects/Decoration.json", &err)) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error (Decoration)", err.c_str(), m_window);
+        if (!m_objCatalog.LoadWorldObjects(&err))
+        {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error", err.c_str(), m_window);
             return false;
         }
 
@@ -596,6 +578,19 @@ void Editor::handleEvent(const SDL_Event& e)
                 }
             }
 
+            // An overlay is a single stamp, independent of drag and the simple brush size.
+            if (m_brushMode == BrushMode::Terrain && m_terrainBrushMode == TerrainBrushMode::Composite &&
+                !m_npcPlacementMode && !m_foragePlacementMode &&
+                m_selectedCompositeGroup >= 0 && m_selectedCompositeGroup < (int)m_compositeGroups.size() &&
+                m_compositeGroups[m_selectedCompositeGroup].overlayOnly)
+            {
+                if (io.WantCaptureMouse || m_zoneResizeActive || m_zonePickMode) return;
+                pushUndoState("stamp overlay");
+                m_tileset.stampOverlay(m_map, m_compositeGroups[m_selectedCompositeGroup], tx, ty);
+                m_mapDirty = true;
+                return;
+            }
+
             // 3) normal LMB painting
             m_lmbDown = true;
 
@@ -680,8 +675,9 @@ void Editor::handleEvent(const SDL_Event& e)
         if (m_brushMode == BrushMode::Terrain)
         {
             int b = (int)m_brushTile + (e.wheel.y > 0 ? 1 : -1);
-            if (b < 1) b = 3;
-            if (b > 3) b = 1;
+            if (b == 4) b = e.wheel.y > 0 ? fields::firstId : 3;
+            if (b < 1) b = fields::lastId;
+            if (b > fields::lastId) b = 1;
             m_brushTile = (uint16_t)b;
             return;
         }
@@ -750,11 +746,19 @@ void Editor::update(float dt)
 
     auto setBase = [&](int x, int y, uint16_t id)
         {
-            if (m_map.get(x, y) == 0) return;
+            const auto previous = m_map.get(x, y);
+            if (previous == 0) return;
             m_map.set(x, y, id);
             m_map.clearOverride(x, y);
 
-            if (m_randomizeVariants) {
+            if (fields::isField(id)) {
+                // Keep an existing variant stable while the mouse is held down.
+                if (!m_randomizeVariants)
+                    m_map.setVar(x, y, static_cast<uint8_t>(m_fieldVariant));
+                else if (previous != id)
+                    m_map.setVar(x, y, std::uniform_int_distribution<int>(0, fields::fillCount - 1)(m_rng));
+            }
+            else if (m_randomizeVariants) {
                 m_map.setVar(x, y, randomVarForFill(surfaceFromBrush(id)));
             }
         };
@@ -890,37 +894,7 @@ void Editor::update(float dt)
             m_brushMode == BrushMode::Decoration ||
             m_brushMode == BrushMode::Castles)
         {
-            int objIndex = -1;
-
-            if (m_brushMode == BrushMode::NatureObjects)
-            {
-                const auto indices = BuildNatureObjectIndices(m_objCatalog, m_objFilter);
-                if (m_selectedNatureObj >= 0 && m_selectedNatureObj < (int)indices.size())
-                    objIndex = indices[m_selectedNatureObj];
-            }
-            else if (m_brushMode == BrushMode::TechObjects)
-            {
-                objIndex = FindNthTechObject(m_objCatalog, m_selectedTechObj, m_objFilter);
-            }
-            else if (m_brushMode == BrushMode::Castles)
-            {
-                const auto indices = BuildCastleObjectIndices(m_objCatalog, m_objFilter);
-                if (m_selectedCastleObj >= 0 && m_selectedCastleObj < (int)indices.size())
-                    objIndex = indices[m_selectedCastleObj];
-            }
-            else if (m_brushMode == BrushMode::Decoration)
-            {
-                const auto indices = BuildDecorationObjectIndices(m_objCatalog, m_objFilter);
-                if (m_selectedDecorationObj >= 0 && m_selectedDecorationObj < (int)indices.size())
-                    objIndex = indices[m_selectedDecorationObj];
-            }
-            else if (m_brushMode == BrushMode::Houses)
-            {
-                const auto indices = BuildHouseObjectIndices(m_objCatalog, m_objFilter);
-                if (m_selectedHouseObj >= 0 && m_selectedHouseObj < (int)indices.size())
-                    objIndex = indices[m_selectedHouseObj];
-            }
-
+            const int objIndex = selectedBrushObjectIndex();
             const auto& defs = m_objCatalog.Objects();
             if (objIndex >= 0 && objIndex < (int)defs.size())
             {
@@ -971,6 +945,7 @@ void Editor::update(float dt)
                     m_selectedCompositeGroup < (int)m_compositeGroups.size())
                 {
                     const auto& g = m_compositeGroups[m_selectedCompositeGroup];
+                    if (g.overlayOnly) return; // handled on mouse down
 
                     auto surfaceToTileIdLocal = [&](const std::string& s) -> uint16_t {
                         return (s == "mud") ? 3 : 1;
@@ -1094,7 +1069,10 @@ void Editor::update(float dt)
             return;
         }
 
-        enforceWaterMudBufferInRect(tx - 2, ty - 2, tx + 2, ty + 2);
+        const auto* tile = m_tileset.tileByIndex(int(m_map.getOverride(tx, ty)) - 1);
+        if (!tile) return;
+        if (tile->layer != "override")
+            enforceWaterMudBufferInRect(tx - 2, ty - 2, tx + 2, ty + 2);
         m_map.clearOverride(tx, ty);
         m_mapDirty = true;
     }
@@ -1195,19 +1173,8 @@ void Editor::render()
                         const float instanceScale = def->scale * m_map.getObjScale(mapX, mapY);
                         gameobj::RenderObjectAtPivot(m_renderer, tex, *def, sx, sy, instanceScale);
 
-                        if (m_drawObjColliders && def->solid)
-                        {
-                            const auto rects = gameobj::GetWorldColliderRects(*def, wx, wy, instanceScale);
-
-                            SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
-                            for (const SDL_Rect& c : rects)
-                            {
-                                SDL_Rect r = c;
-                                r.x -= view.camX;
-                                r.y -= view.camY;
-                                SDL_RenderDrawRect(m_renderer, &r);
-                            }
-                        }
+                        if (m_drawObjColliders)
+                            DrawObjectZones(m_renderer, *def, sx, sy, instanceScale);
                     }
                 }
             }
@@ -1366,7 +1333,8 @@ void Editor::render()
 
         if (m_brushMode == BrushMode::Terrain &&
             m_terrainBrushMode == TerrainBrushMode::Composite &&
-            m_compositeGhost &&
+            m_showBrushGhost && m_compositeGhost && m_activeTab == EditorTab::Map &&
+            !m_npcPlacementMode && !m_foragePlacementMode && !ImGui::GetIO().WantCaptureMouse &&
             m_selectedCompositeGroup >= 0 &&
             m_selectedCompositeGroup < (int)m_compositeGroups.size())
         {
@@ -1394,8 +1362,8 @@ void Editor::render()
                     m_tileSize
                 };
 
-                // pokud sem časem doplníš ghost render kompozitů přes atlas, patří to sem
-                (void)dst;
+                if (m_map.get(px, py) != 0)
+                    SDL_RenderCopy(m_renderer, m_tileset.atlas(), &d->src, &dst);
             }
 
             SDL_SetTextureAlphaMod(m_tileset.atlas(), 255);
@@ -1626,7 +1594,9 @@ void Editor::renderEditorWorkspace()
             ImGui::EndTabItem();
         }
 
-        if (ImGui::BeginTabItem("Dialogs"))
+        const ImGuiTabItemFlags dialogFlags = m_selectDialogsTab ? ImGuiTabItemFlags_SetSelected : 0;
+        m_selectDialogsTab = false;
+        if (ImGui::BeginTabItem("Dialogs", nullptr, dialogFlags))
         {
             m_activeTab = EditorTab::Dialogs;
             renderDialogEditorContents();

@@ -1,4 +1,5 @@
 #pragma once
+#include "QuestDefinition.h"
 #include <SDL.h>
 #include <string>
 #include <unordered_map>
@@ -77,7 +78,6 @@ public:
 
     void handleEvent(const SDL_Event& e);
 	void update(float dt);
-    bool isPlayerNearQuestObject(const std::string& objectId, int radiusPx) const;
     void render();
     bool handleSharedUiEvent(const SDL_Event& e);
     void updateSharedRuntime(float dt, bool playerMoving = false, bool playerRunning = false);
@@ -194,6 +194,7 @@ private:
     // Sequences / cutscenes
     void updateSequenceRuntime(float dt);
     void renderSequenceActors();
+    void renderIntroArrow(int screenW, int screenH) const;
     void renderSequenceOverlay();
     void loadSequenceMarkersForCurrentMap();
     void clearSequenceActors();
@@ -588,17 +589,11 @@ private:
     WeatherDebugOverride m_weatherDebug;
     WeatherDebugOverride m_weatherBeforeIntro;
 
-	struct QuestDef
-	{
-		std::string id;
-		std::string title;
-		std::string description;
-
-		std::string startedFlag;
-		std::string readyFlag;
-		std::string doneFlag;
-	};
-
+    void refreshQuestTargets();
+    std::unordered_map<std::string, std::vector<quest::Point>> m_questTargets;
+    void renderQuestMarkers(int screenW, int screenH) const;
+    void renderDirectionArrow(float x, float y, float radius, int screenW, int screenH) const;
+	using QuestDef = quest::Definition;
 	std::vector<QuestDef> m_questDefs;
 	bool m_questJournalOpen = false;
 
@@ -607,7 +602,6 @@ private:
 	bool isQuestReadyToTurnIn(const QuestDef& q) const;
 	bool isQuestDone(const QuestDef& q) const;
 	bool loadQuestDefs(const std::string& path, std::string* outError = nullptr);
-	bool saveQuestDefs(const std::string& path) const;
 	bool m_questJournalFocus = false;
 
 	bool isPlayerNearObjectTag(const std::string& tag, int radiusPx = 28) const;
@@ -641,6 +635,7 @@ private:
 	HudAtlas m_hudMoon;
 	HudAtlas m_hudDay;
 	HudAtlas m_hudStatus;
+	HudAtlas m_hudDirectionArrow;
 
 	float m_dayHudAnimTime = 0.0f;
 

@@ -47,6 +47,7 @@ namespace gameobj
 
         std::vector<RectF> collisionRects;
         std::vector<RectF> fadeRects;
+        bool autoFade = true; // Missing fade_rects uses the legacy fallback. An empty list disables it.
         std::vector<RectF> walkableRects;
 
         bool HasTag(const std::string& token) const;
@@ -72,12 +73,15 @@ namespace gameobj
     int wy,
     float scale);
 
+    bool CoveredByWalkableRects(const SDL_Rect& target, const std::vector<SDL_Rect>& covers);
+
     class ObjectCatalog
     {
     public:
         const std::string& ImageName() const { return m_image; }
         const std::vector<ObjectDef>& Objects() const { return m_objects; }
 
+        bool LoadWorldObjects(std::string* outError = nullptr);
         bool LoadFromFile(const std::string& path, std::string* outError = nullptr);
         bool LoadFromString(const std::string& text, std::string* outError = nullptr);
         bool AppendFromFile(const std::string& path, std::string* outError = nullptr);

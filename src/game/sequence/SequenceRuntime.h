@@ -18,6 +18,12 @@ namespace sequence
         float y = 0.0f;
     };
 
+    struct PlayerDestination
+    {
+        std::string marker;
+        float radius;
+    };
+
     struct ActorSpawnDef
     {
         std::string actor;
@@ -143,6 +149,7 @@ namespace sequence
         bool skip();
 
         const Status status() const;
+        std::optional<PlayerDestination> nextPlayerDestination() const;
         bool isRunning() const { return m_running; }
         bool isCompleted() const { return m_completed; }
         const std::string& lastError() const { return m_lastError; }

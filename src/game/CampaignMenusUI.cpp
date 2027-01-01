@@ -34,7 +34,13 @@ void Campaign::renderQuestJournal()
         ui.heading(q.title);
         ImGui::TextWrapped("%s", q.description.c_str());
 
-        if (isQuestReadyToTurnIn(q))
+        const bool ready = isQuestReadyToTurnIn(q);
+        if (q.goal)
+        {
+            const auto& step = ready ? q.goal->returnText : q.goal->visitText;
+            if (!step.empty()) ImGui::TextWrapped("%s", step.c_str());
+        }
+        if (ready)
             ImGui::TextColored(ImVec4(0.34f, 0.29f, 0.12f, 1.0f), "Stav: připraveno k odevzdání");
         else
             ImGui::TextColored(ImVec4(0.24f, 0.31f, 0.23f, 1.0f), "Stav: probíhá");
@@ -45,9 +51,9 @@ void Campaign::renderQuestJournal()
         {
             ImGui::Separator();
             ImGui::Text("DEBUG");
-            ImGui::Text("started: %s", hasStoryFlag("quest_matej_water_started") ? "ANO" : "NE");
-            ImGui::Text("ready: %s", hasStoryFlag("quest_matej_water_ready") ? "ANO" : "NE");
-            ImGui::Text("done: %s", hasStoryFlag("quest_matej_water_done") ? "ANO" : "NE");
+            ImGui::Text("started: %s", hasStoryFlag(q.startedFlag) ? "ANO" : "NE");
+            ImGui::Text("ready: %s", hasStoryFlag(q.readyFlag) ? "ANO" : "NE");
+            ImGui::Text("done: %s", hasStoryFlag(q.doneFlag) ? "ANO" : "NE");
 
             const int footTx = (int)std::floor(m_player.x / (float)m_tileSize);
             const int footTy = (int)std::floor((m_player.y - 1.0f) / (float)m_tileSize);

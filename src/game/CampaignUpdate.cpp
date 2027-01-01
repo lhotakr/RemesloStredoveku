@@ -859,81 +859,6 @@ void Campaign::update(float dt)
     tryUseQuestTrigger();
 }
 
-bool Campaign::isPlayerNearQuestObject(const std::string& objectId, int radiusPx) const
-{
-    const SDL_Rect playerRect = m_player.worldAABB();
-
-    for (int y = 0; y < m_map.height(); ++y)
-    {
-        for (int x = 0; x < m_map.width(); ++x)
-        {
-            const auto* def = m_map.getObjDefAt(m_objCatalog, x, y);
-            if (!def)
-                continue;
-
-            if (def->id != objectId)
-                continue;
-
-            int wx = 0, wy = 0;
-            m_map.getObjPivotWorld(x, y, wx, wy);
-
-            SDL_Rect r{
-                wx - radiusPx,
-                wy - radiusPx,
-                radiusPx * 2,
-                radiusPx * 2
-            };
-
-            if ((playerRect.x < r.x + r.w) &&
-                (playerRect.x + playerRect.w > r.x) &&
-                (playerRect.y < r.y + r.h) &&
-                (playerRect.y + playerRect.h > r.y))
-            {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-void Campaign::tryUseQuestTrigger()
-{
-    if (!hasStoryFlag("quest_matej_water_started"))
-        return;
-
-    if (hasStoryFlag("quest_matej_water_ready"))
-        return;
-
-    const int footTx = (int)std::floor(m_player.x / (float)m_tileSize);
-    const int footTy = (int)std::floor((m_player.y - 1.0f) / (float)m_tileSize);
-
-    for (int oy = -1; oy <= 1; ++oy)
-    {
-        for (int ox = -1; ox <= 1; ++ox)
-        {
-            const int tx = footTx + ox;
-            const int ty = footTy + oy;
-
-            if (tx < 0 || ty < 0 || tx >= m_map.width() || ty >= m_map.height())
-                continue;
-
-            const auto* def = m_map.getObjDefAt(m_objCatalog, tx, ty);
-            if (!def)
-                continue;
-
-            if (def->id == "quest_matej_water_source")
-            {
-                setStoryFlag("quest_matej_water_ready");
-                m_questJournalOpen = true;
-                m_questJournalFocus = true;
-                consoleLog("Nabral jsi vodu. Vrat se za Matejem.");
-                return;
-            }
-        }
-    }
-}
-
 void Campaign::applyQuestRewardEffects(const std::string& flag)
 {
     if (flag == "quest_benes_nails_started")
@@ -954,7 +879,7 @@ void Campaign::applyQuestRewardEffects(const std::string& flag)
             std::clamp(m_player.stats.condition.morale + 5.0f, 0.0f, 100.0f);
 
         setStoryFlag("matej_house_sleep_allowed");
-        consoleLog("Mat?j ti dal naj�st a m??e? p?espat ve stodole.");
+        consoleLog("Matěj ti dal najíst a můžeš přespat ve stodole.");
     }
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "QuestDefinition.h"
 #include <SDL.h>
 #include <unordered_map>
 
@@ -224,15 +225,7 @@ struct EditorUndoState
     std::string label;
 };
 
-struct EditorQuestDef
-{
-    std::string id;
-    std::string title;
-    std::string description;
-    std::string startedFlag;
-    std::string readyFlag;
-    std::string doneFlag;
-};
+using EditorQuestDef = quest::Definition;
 
 class Editor
 {
@@ -363,6 +356,7 @@ private:
 
     bool saveNpcsForMap(const std::string& mapPath);
     bool loadNpcsForMap(const std::string& mapPath);
+    bool readNpcSpawns(const std::string& mapPath, std::vector<NpcSpawn>& spawns);
 
     NpcSpawn* findNpcAt(int tileX, int tileY);
     const NpcSpawn* findNpcAt(int tileX, int tileY) const;
@@ -516,6 +510,7 @@ private:
     bool m_renderMapOutsideMapTab = true;
     bool m_editorWorkspaceMaximized = false;
     bool m_selectMapTab = false;
+    bool m_selectDialogsTab = false;
     float m_uiFontScale = 0.70f;
 
 private:
@@ -535,6 +530,7 @@ private:
     uint16_t m_brushTile = 1;
     int m_brushSize = 1;
     bool m_randomizeVariants = true;
+    int m_fieldVariant = 0;
 
     bool m_compositeBrush = false;
     bool m_compositeGhost = true;
@@ -588,6 +584,14 @@ private:
     bool loadQuests();
     bool saveQuests();
     void renderQuestEditor();
+    void renderQuestGoal(EditorQuestDef& quest);
+    void renderQuestDialogueLinks(const EditorQuestDef& quest);
+    void selectDialog(int index);
+    void selectDialogNode(int index);
+    std::string m_questPreviewPath;
+    std::vector<NpcSpawn> m_questPreviewNpcs;
+    TileMap m_questPreviewMap{1, 1, 32};
+    char m_questObjectFilter[96] = "";
     int findQuestIndexById(const std::string& questId) const;
     bool questIdDuplicate(const std::string& questId, int ignoreIndex = -1) const;
 

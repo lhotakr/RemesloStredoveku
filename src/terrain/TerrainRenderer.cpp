@@ -1,4 +1,5 @@
 #include "TerrainRenderer.h"
+#include "FieldTiles.h"
 #include "TileMap.h"
 #include "TerrainTileset.h"
 
@@ -25,8 +26,7 @@ void TerrainRenderer::renderTerrain(
     const View& view) const
 {
     drawBase(renderer, tileset, map, view);
-    drawOverrides(renderer, tileset, map, view);
-    drawTransitions(renderer, tileset, map, view);
+    drawTransitionsAndOverrides(renderer, tileset, map, view);
 }
 
 void TerrainRenderer::drawBase(
@@ -47,8 +47,6 @@ void TerrainRenderer::drawBase(
             const int mapY = firstTileY + y;
 
             const uint16_t tileId = getTileSafe(map, mapX, mapY, 1); // OOB = grass
-            const uint8_t var = map.getVar(mapX, mapY);
-
             SDL_Rect dst{
                 offsetX + x * view.tileSize,
                 offsetY + y * view.tileSize,
@@ -56,45 +54,17 @@ void TerrainRenderer::drawBase(
                 view.tileSize
             };
 
-            const std::string surf = tileIdToSurface(tileId);
-
-            if (const auto* base = tileset.pickFill(surf, (int)var))
+            // Field edges reveal grass, just as they do next to mud transitions.
+            if (const auto* base = tileset.pickFill(tileIdToSurface(tileId), map.getVar(mapX, mapY)))
                 SDL_RenderCopy(renderer, tileset.atlas(), &base->src, &dst);
-        }
-}
 
-void TerrainRenderer::drawOverrides(
-    SDL_Renderer* renderer,
-    const TerrainTileset& tileset,
-    const TileMap& map,
-    const View& view) const
-{
-    const int firstTileX = view.camX / view.tileSize;
-    const int firstTileY = view.camY / view.tileSize;
-    const int offsetX = -(view.camX % view.tileSize);
-    const int offsetY = -(view.camY % view.tileSize);
-
-    for (int y = 0; y <= view.screenH / view.tileSize + 1; ++y)
-        for (int x = 0; x <= view.screenW / view.tileSize + 1; ++x)
-        {
-            const int mapX = firstTileX + x;
-            const int mapY = firstTileY + y;
-
-            const uint16_t ov = map.getOverride(mapX, mapY);
-            if (ov == 0) continue;
-
-            const int defIdx = (int)ov - 1;
-            const auto* d = tileset.tileByIndex(defIdx);
-            if (!d) continue;
-
-            SDL_Rect dst{
-                offsetX + x * view.tileSize,
-                offsetY + y * view.tileSize,
-                view.tileSize,
-                view.tileSize
-            };
-
-            SDL_RenderCopy(renderer, tileset.atlas(), &d->src, &dst);
+            if (fields::isField(tileId))
+            {
+                const auto& type = fields::types[tileId - fields::firstId];
+                const int variant = fields::variant(map, mapX, mapY, tileId);
+                if (const auto* field = tileset.pickFill(type.surface, variant))
+                    SDL_RenderCopy(renderer, tileset.atlas(), &field->src, &dst);
+            }
         }
 }
 
@@ -200,7 +170,7 @@ static void drawWaterDotsInMudCorners(
     if (mN && mW && wNW) drawTr(128);
 }
 
-void TerrainRenderer::drawTransitions(
+void TerrainRenderer::drawTransitionsAndOverrides(
     SDL_Renderer* renderer,
     const TerrainTileset& tileset,
     const TileMap& map,
@@ -331,6 +301,11 @@ void TerrainRenderer::drawTransitions(
                 view.tileSize
             };
 
+            // Base composites blend into the shore. Transparent overlays sit on top of it.
+            const auto* tile = tileset.tileByIndex(int(map.getOverride(mapX, mapY)) - 1);
+            if (tile && tile->layer != "override")
+                SDL_RenderCopy(renderer, tileset.atlas(), &tile->src, &dst);
+
             // 1) grass <-> mud (kreslí mud)
             drawMudGrassBorder(mapX, mapY, dst);
 
@@ -342,5 +317,8 @@ void TerrainRenderer::drawTransitions(
 
             // 3) vnitøní rohy vody (water->mud teèky) – až po shore
             drawWaterDotsInMud(mapX, mapY, dst);
+
+            if (tile && tile->layer == "override")
+                SDL_RenderCopy(renderer, tileset.atlas(), &tile->src, &dst);
         }
 }

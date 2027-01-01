@@ -96,6 +96,11 @@ bool Campaign::loadHudAssets()
     if (!loadHudAtlas(base + "StatusIcons.png", base + "StatusIcons.json", m_hudStatus))
         return false;
 
+    if (loadHudAtlas(base + "DirectionArrowRed.png", base + "DirectionArrowRed.json", m_hudDirectionArrow))
+        SDL_SetTextureScaleMode(m_hudDirectionArrow.texture, SDL_ScaleModeLinear);
+    else
+        destroyHudAtlas(m_hudDirectionArrow);
+
     return true;
 }
 
@@ -104,6 +109,7 @@ void Campaign::destroyHudAssets()
     destroyHudAtlas(m_hudMoon);
     destroyHudAtlas(m_hudDay);
     destroyHudAtlas(m_hudStatus);
+    destroyHudAtlas(m_hudDirectionArrow);
 }
 
 int Campaign::hudDayRowIndex() const

@@ -4,13 +4,13 @@
       "character_id": "matej",
       "greeting": "",
       "hp": 100,
-      "id": "Sedlak01",
+      "id": "MatejZLipy",
       "mood": 50,
       "name": "Matěj",
       "script_id": "matej_intro",
       "surname": "z Lípy",
-      "tile_x": 30,
-      "tile_y": 8,
+      "tile_x": 22,
+      "tile_y": 13,
       "type_id": "farmer"
     }
   ]

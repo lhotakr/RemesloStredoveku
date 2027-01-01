@@ -34,12 +34,7 @@ private:
         const TileMap& map,
         const View& view) const;
 
-    void drawOverrides(SDL_Renderer* renderer,
-        const TerrainTileset& tileset,
-        const TileMap& map,
-        const View& view) const;
-
-    void drawTransitions(SDL_Renderer* renderer,
+    void drawTransitionsAndOverrides(SDL_Renderer* renderer,
         const TerrainTileset& tileset,
         const TileMap& map,
         const View& view) const;

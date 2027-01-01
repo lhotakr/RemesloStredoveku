@@ -193,19 +193,35 @@
         "spring": [
           {
             "phase": "morning",
-            "zone": "Pole"
+            "zone": "Home"
           },
           {
             "phase": "dawn",
-            "zone": "Pole"
+            "zone": "Home"
           },
           {
             "phase": "noon",
-            "zone": "Pole"
+            "zone": "Home"
           },
           {
             "phase": "afternoon",
-            "zone": "Pole"
+            "zone": "Home"
+          },
+          {
+            "phase": "forenoon",
+            "zone": "Home"
+          },
+          {
+            "phase": "lateday",
+            "zone": "Home"
+          },
+          {
+            "phase": "evening",
+            "zone": "Home"
+          },
+          {
+            "phase": "night",
+            "zone": "Home"
           }
         ],
         "summer": [],

@@ -485,12 +485,12 @@ bool Campaign::init(SDL_Window* window, SDL_Renderer* renderer)
     if (!m_tileset.loadFromJson(
         m_renderer,
         "assets/Tileset/terrain_tiles.json",
-        "assets/Tileset/terrain_atlas.png"))
+        "assets/Tileset/terrain_atlas_old.png"))
     {
         SDL_ShowSimpleMessageBox(
             SDL_MESSAGEBOX_ERROR,
             "Tileset error",
-            "terrain_tiles.json / terrain_atlas.png load failed",
+            "terrain_tiles.json / terrain_atlas_old.png load failed",
             m_window
         );
         return false;
@@ -500,68 +500,9 @@ bool Campaign::init(SDL_Window* window, SDL_Renderer* renderer)
     {
         std::string err;
 
-        if (!m_objCatalog.LoadFromFile(
-            "assets/Objects/TreeAndStoneSprites.json",
-            &err))
+        if (!m_objCatalog.LoadWorldObjects(&err))
         {
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR,
-                "Objects JSON error",
-                err.c_str(),
-                m_window
-            );
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile(
-            "assets/Objects/TechObjects.json",
-            &err))
-        {
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR,
-                "Objects JSON error (TechObjects)",
-                err.c_str(),
-                m_window
-            );
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile(
-            "assets/Objects/CastleObjects.json",
-            &err))
-        {
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR,
-                "Objects JSON error (CastleObjects)",
-                err.c_str(),
-                m_window
-            );
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile(
-            "assets/Objects/Houses.json",
-            &err))
-        {
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR,
-                "Objects JSON error (Houses)",
-                err.c_str(),
-                m_window
-            );
-            return false;
-        }
-
-        if (!m_objCatalog.AppendFromFile(
-    "assets/Objects/Decoration.json",
-            &err))
-        {
-            SDL_ShowSimpleMessageBox(
-                SDL_MESSAGEBOX_ERROR,
-                "Objects JSON error (Decoration)",
-                err.c_str(),
-                m_window
-            );
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Objects JSON error", err.c_str(), m_window);
             return false;
         }
 
@@ -1216,6 +1157,7 @@ bool Campaign::loadMap(const std::string& path, const std::string& spawnId)
         return false;
 
     m_currentMapPath = path;
+    refreshQuestTargets();
     m_tileSize = m_map.tileSize();
 
     if (!spawnId.empty())

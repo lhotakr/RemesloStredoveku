@@ -3949,7 +3949,7 @@ void Campaign::render()
                     std::vector<SDL_Rect> fadeRects = gameobj::GetWorldFadeRects(*def, wx, wy, objScale);
 
                     // fallback: pokud objekt nema definovane fade_rects,
-                    if (fadeRects.empty() && def->has_sprite)
+                    if (def->autoFade && fadeRects.empty() && def->has_sprite)
                     {
                         SDL_Rect full = GetObjectWorldRectScaled(*def, wx, wy, objScale);
 

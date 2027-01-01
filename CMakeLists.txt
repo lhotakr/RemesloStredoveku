@@ -182,6 +182,7 @@ add_executable(RemesloStredoveku
         src/game/CampaignMenusUI.cpp
         src/game/CampaignForageUI.cpp
         src/game/CampaignQuests.cpp
+        src/game/QuestDefinition.cpp
         src/game/CampaignHudAssets.cpp
         src/game/Campaign.h
         src/game/Editor.cpp
@@ -481,3 +482,19 @@ target_link_libraries(RemesloNpcCatalogTests PRIVATE PkgConfig::SDL2 PkgConfig::
 target_compile_definitions(RemesloNpcCatalogTests PRIVATE SDL_MAIN_HANDLED REMESLO_PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
 target_compile_options(RemesloNpcCatalogTests PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 add_test(NAME RemesloNpcCatalogTests COMMAND RemesloNpcCatalogTests)
+
+add_executable(RemesloWorldAssetsTests
+        src/tests/WorldAssetsTests.cpp
+        src/game/QuestDefinition.cpp
+        src/JsonUtils.cpp
+        src/game/EditorHelpers.cpp
+        src/terrain/ObjectCatalog.cpp
+        src/terrain/TileMap.cpp
+        src/terrain/TerrainTileset.cpp
+        src/terrain/TerrainRenderer.cpp
+)
+target_include_directories(RemesloWorldAssetsTests PRIVATE src third_party/nlohmann third_party/imgui)
+target_link_libraries(RemesloWorldAssetsTests PRIVATE PkgConfig::SDL2 PkgConfig::SDL2_IMAGE)
+target_compile_definitions(RemesloWorldAssetsTests PRIVATE SDL_MAIN_HANDLED REMESLO_PROJECT_ROOT="${CMAKE_SOURCE_DIR}")
+add_test(NAME RemesloWorldAssetsTests COMMAND RemesloWorldAssetsTests)
+set_tests_properties(RemesloWorldAssetsTests PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy")

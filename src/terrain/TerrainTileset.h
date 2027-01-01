@@ -4,6 +4,8 @@
 #include <unordered_map>
 #include <vector>
 
+class TileMap;
+
 class TerrainTileset
 {
 public:
@@ -45,6 +47,7 @@ public:
         std::string id;
         int minx = 0, miny = 0;
         int maxx = 0, maxy = 0;
+        bool overlayOnly = true;
         std::vector<int> defIndices; // indexy do m_tilesAll
     };
 
@@ -60,6 +63,9 @@ public:
 
     SDL_Texture* atlas() const { return m_atlasTex; }
     const TerrainTileDef* tileByIndex(int defIdx) const;
+
+    const TerrainTileDef* collisionTileAt(const TileMap& map, int x, int y) const;
+    void stampOverlay(TileMap& map, const CompositeGroup& group, int x, int y) const;
 
     // base fill
     const TerrainTileDef* pickFill(const std::string& surface, int varIndex) const;

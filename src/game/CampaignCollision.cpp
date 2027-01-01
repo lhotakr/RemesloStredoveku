@@ -89,57 +89,9 @@ static std::vector<SDL_Rect> GetWorldTerrainColliderRects(
     return out;
 }
 
-static const TerrainTileset::TerrainTileDef* GetTerrainDefAt(
-    const TileMap& map,
-    const TerrainTileset& tileset,
-    int x,
-    int y)
-{
-    const int baseId = map.get(x, y);
-    if (baseId <= 0)
-        return nullptr;
-
-    const uint16_t overrideId = map.getOverride(x, y);
-    if (overrideId > 0)
-        return tileset.tileByIndex((int)overrideId - 1);
-
-    std::string surface;
-    switch (baseId)
-    {
-    case 1: surface = "grass"; break;
-    case 2: surface = "water"; break;
-    case 3: surface = "mud";   break;
-    case 4: surface = "cliff"; break;
-    default:
-        return nullptr;
-    }
-
-    const int varIndex = (int)map.getVar(x, y);
-    return tileset.pickFill(surface, varIndex);
-}
-
-static bool RectFullyCoveredByAny(
-    const SDL_Rect& target,
-    const std::vector<SDL_Rect>& covers)
-{
-    for (const SDL_Rect& c : covers)
-    {
-        if (c.x <= target.x &&
-            c.y <= target.y &&
-            c.x + c.w >= target.x + target.w &&
-            c.y + c.h >= target.y + target.h)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 static std::vector<SDL_Rect> CollectWorldWalkableRectsFromObjects(
     const TileMap& map,
-    const gameobj::ObjectCatalog& catalog,
-    int tileSize)
+    const gameobj::ObjectCatalog& catalog)
 {
     std::vector<SDL_Rect> out;
 
@@ -148,14 +100,14 @@ static std::vector<SDL_Rect> CollectWorldWalkableRectsFromObjects(
         for (int x = 0; x < map.width(); ++x)
         {
             const auto* def = map.getObjDefAt(catalog, x, y);
-            if (!def)
+            if (!def || def->walkableRects.empty())
                 continue;
 
             int wx = 0;
             int wy = 0;
             map.getObjPivotWorld(x, y, wx, wy);
 
-            const float objScale = map.getObjScale(x, y);
+            const float objScale = map.getObjScale(x, y) * def->scale;
             const auto rects = gameobj::GetWorldWalkableRects(*def, wx, wy, objScale);
 
             out.insert(out.end(), rects.begin(), rects.end());
@@ -171,13 +123,13 @@ bool Campaign::wouldPlayerCollideWithTerrainAt(float testX, float testY) const
 
     // sesbíráme v?echny pr?chozí zóny objekt? (mosty, lávky, mola...)
     const auto walkableRects =
-        CollectWorldWalkableRectsFromObjects(m_map, m_objCatalog, m_tileSize);
+        CollectWorldWalkableRectsFromObjects(m_map, m_objCatalog);
 
     for (int y = 0; y < m_map.height(); ++y)
     {
         for (int x = 0; x < m_map.width(); ++x)
         {
-            const auto* def = GetTerrainDefAt(m_map, m_tileset, x, y);
+            const auto* def = m_tileset.collisionTileAt(m_map, x, y);
             if (!def || !def->hasCollision)
                 continue;
 
@@ -199,7 +151,7 @@ bool Campaign::wouldPlayerCollideWithTerrainAt(float testX, float testY) const
                     SDL_Rect overlap{};
                     if (SDL_IntersectRect(&playerRect, &c, &overlap))
                     {
-                        if (RectFullyCoveredByAny(overlap, walkableRects))
+                        if (gameobj::CoveredByWalkableRects(overlap, walkableRects))
                             continue;
                     }
                 }
@@ -234,16 +186,6 @@ bool Campaign::wouldPlayerCollideWithNPCsAt(float testX, float testY) const
     return false;
 }
 
-static SDL_Rect GetObjectWorldRectScaled(const gameobj::ObjectDef& def, int wx, int wy, float scale)
-{
-    SDL_Rect r{};
-    r.w = (int)std::lround(def.src.w * scale);
-    r.h = (int)std::lround(def.src.h * scale);
-    r.x = (int)std::lround(wx - def.pivot.x * scale);
-    r.y = (int)std::lround(wy - def.pivot.y * scale);
-    return r;
-}
-
 void Campaign::resolvePlayerVsObjects()
 {
     auto testAndResolveAxis = [&](bool resolveX)
@@ -265,92 +207,30 @@ void Campaign::resolvePlayerVsObjects()
 
                 const float objScale = m_map.getObjScale(x, y) * def->scale;
                 const auto rects = gameobj::GetWorldColliderRects(*def, wx, wy, objScale);
+                if (rects.empty() || !AABB_Intersect(broadPhase, UnionRects(rects)))
+                    continue;
+
                 const auto walkableRects = gameobj::GetWorldWalkableRects(*def, wx, wy, objScale);
-
-                // objekt blokuje hrá?e, pokud je solid
-                // nebo pokud má definované collision rects / collider
-                if (!def->solid && rects.empty())
-                    continue;
-
-                const SDL_Rect objectBounds = !rects.empty()
-                    ? UnionRects(rects)
-                    : GetObjectWorldRectScaled(*def, wx, wy, objScale);
-
-                if (!AABB_Intersect(broadPhase, objectBounds))
-                    continue;
-
-                if (!rects.empty())
+                for (const SDL_Rect& c : rects)
                 {
-                    for (const SDL_Rect& c : rects)
-                    {
-                        if (!AABB_Intersect(pp, c))
-                            continue;
-
-                        SDL_Rect overlap{};
-                        if (SDL_IntersectRect(&pp, &c, &overlap) && RectFullyCoveredByAny(overlap, walkableRects))
-                            continue;
-
-                        if (resolveX)
-                        {
-                            const int leftPen = (pp.x + pp.w) - c.x;
-                            const int rightPen = (c.x + c.w) - pp.x;
-
-                            if (leftPen < rightPen)
-                                m_player.x -= (float)leftPen;
-                            else
-                                m_player.x += (float)rightPen;
-
-                            pp = m_player.worldAABB();
-                            broadPhase = ExpandRect(pp, 64);
-                        }
-                        else
-                        {
-                            const int upPen = (pp.y + pp.h) - c.y;
-                            const int downPen = (c.y + c.h) - pp.y;
-
-                            if (upPen < downPen)
-                                m_player.y -= (float)upPen;
-                            else
-                                m_player.y += (float)downPen;
-
-                            pp = m_player.worldAABB();
-                            broadPhase = ExpandRect(pp, 64);
-                        }
-                    }
-                }
-                else
-                {
-                    const SDL_Rect c = GetObjectWorldRectScaled(*def, wx, wy, objScale);
-
-                    if (!AABB_Intersect(pp, c))
+                    SDL_Rect overlap{};
+                    if (!SDL_IntersectRect(&pp, &c, &overlap) || gameobj::CoveredByWalkableRects(overlap, walkableRects))
                         continue;
 
                     if (resolveX)
                     {
                         const int leftPen = (pp.x + pp.w) - c.x;
                         const int rightPen = (c.x + c.w) - pp.x;
-
-                        if (leftPen < rightPen)
-                            m_player.x -= (float)leftPen;
-                        else
-                            m_player.x += (float)rightPen;
-
-                        pp = m_player.worldAABB();
-                        broadPhase = ExpandRect(pp, 64);
+                        m_player.x += static_cast<float>(leftPen < rightPen ? -leftPen : rightPen);
                     }
                     else
                     {
                         const int upPen = (pp.y + pp.h) - c.y;
                         const int downPen = (c.y + c.h) - pp.y;
-
-                        if (upPen < downPen)
-                            m_player.y -= (float)upPen;
-                        else
-                            m_player.y += (float)downPen;
-
-                        pp = m_player.worldAABB();
-                        broadPhase = ExpandRect(pp, 64);
+                        m_player.y += static_cast<float>(upPen < downPen ? -upPen : downPen);
                     }
+                    pp = m_player.worldAABB();
+                    broadPhase = ExpandRect(pp, 64);
                 }
             }
         }
@@ -362,9 +242,7 @@ void Campaign::resolvePlayerVsObjects()
 
 bool Campaign::wouldPlayerCollideWithObjectsAt(float testX, float testY) const
 {
-    SDL_Rect playerRect = m_player.worldAABB();
-    playerRect.x = (int)std::lround(testX - m_player.colW * 0.5f);
-    playerRect.y = (int)std::lround(testY - m_player.colH);
+    const SDL_Rect playerRect = MakePlayerAABBAt(m_player, testX, testY);
 
     for (int y = 0; y < m_map.height(); ++y)
     {
@@ -380,29 +258,14 @@ bool Campaign::wouldPlayerCollideWithObjectsAt(float testX, float testY) const
 
             const float objScale = m_map.getObjScale(x, y) * def->scale;
             const auto rects = gameobj::GetWorldColliderRects(*def, wx, wy, objScale);
-            const auto walkableRects = gameobj::GetWorldWalkableRects(*def, wx, wy, objScale);
-
-            if (!def->solid && rects.empty())
+            if (rects.empty())
                 continue;
 
-            if (!rects.empty())
+            const auto walkableRects = gameobj::GetWorldWalkableRects(*def, wx, wy, objScale);
+            for (const SDL_Rect& r : rects)
             {
-                for (const SDL_Rect& r : rects)
-                {
-                    SDL_Rect overlap{};
-                    if (!SDL_IntersectRect(&playerRect, &r, &overlap))
-                        continue;
-
-                    if (RectFullyCoveredByAny(overlap, walkableRects))
-                        continue;
-
-                    return true;
-                }
-            }
-            else
-            {
-                const SDL_Rect fallback = GetObjectWorldRectScaled(*def, wx, wy, objScale);
-                if (SDL_HasIntersection(&playerRect, &fallback))
+                SDL_Rect overlap{};
+                if (SDL_IntersectRect(&playerRect, &r, &overlap) && !gameobj::CoveredByWalkableRects(overlap, walkableRects))
                     return true;
             }
         }

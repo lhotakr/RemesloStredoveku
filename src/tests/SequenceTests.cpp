@@ -3,6 +3,7 @@
 #include "game/sequence/SequenceTimeline.h"
 #include "game/sequence/SequenceAudio.h"
 #include "game/sequence/SequenceMarkers.h"
+#include "ui/DirectionArrow.h"
 #include "audio/AudioManager.h"
 #include <SDL_mixer.h>
 
@@ -99,7 +100,19 @@ struct Context : sequence::ISequenceContext
             return false;
         return true;
     }
-    bool spawnActor(const sequence::ActorSpawnDef& actor) override { actors[actor.actor] = actor.position; return true; }
+    bool spawnActor(const sequence::ActorSpawnDef& actor) override
+    {
+        if (actor.kind == "npc")
+        {
+            auto path = Root / "data/maps" / map;
+            const auto npcs = ReadJson(path.replace_extension(".npcs.json")).at("npcs");
+            const auto& id = actor.ref.empty() ? actor.actor : actor.ref;
+            Require(std::any_of(npcs.begin(), npcs.end(), [&](const auto& npc) { return npc.at("id") == id; }),
+                "sequence NPC exists on the current map");
+        }
+        actors[actor.actor] = actor.position;
+        return true;
+    }
     void removeActor(const std::string& id) override { actors.erase(id); }
     void setActorVisible(const std::string& id, bool visible) override
     {
@@ -286,6 +299,26 @@ void TestSkipCurrentLine()
     Require(manager.status().completed && !manager.skipCurrentLine(), "finished dialogue ignores further skips");
 }
 
+void TestDirectionArrow()
+{
+    const auto place = [](float dx, float dy) {
+        return sequenceui::PlaceDirectionArrow({200, 150}, dx, dy, 28, 400, 300);
+    };
+    Require(!place(0, 0) && !place(28, 0), "arrow hides inside and on the arrival radius");
+    const auto up = place(0, -100);
+    const auto right = place(1000, 0);
+    const auto down = place(0, 100);
+    const auto left = place(-30, 0);
+    Require(up && right && down && left, "arrow is visible for near and offscreen destinations");
+    Require(up->bounds.y == 74 && right->bounds.x == 234 && down->bounds.y == 184 && left->bounds.x == 124,
+        "42px arrow orbits at a fixed 55px radius");
+    Require(std::abs(up->degrees) < 0.01 && std::abs(right->degrees - 90) < 0.01 &&
+        std::abs(down->degrees - 180) < 0.01 && std::abs(left->degrees + 90) < 0.01,
+        "arrow rotates clockwise from up in screen coordinates");
+    const auto edge = sequenceui::PlaceDirectionArrow({20, 15}, -100, -100, 28, 400, 300);
+    Require(edge && edge->bounds.x == 0 && edge->bounds.y == 0, "arrow stays visible at a corner");
+}
+
 void TestIntroHandoff(bool skipLines)
 {
     auto loaded = sequence::LoadSequenceFromFile((Root / "assets/sequences/intro_houska.json").string());
@@ -313,6 +346,7 @@ void TestIntroHandoff(bool skipLines)
     };
     context.walkHeld = false;
     advanceTo("03_camp_search", "move_actor");
+    Require(!manager.nextPlayerDestination(), "scripted camp walk has no map destination");
     Require(!manager.skipCurrentLine(), "space cannot skip player-driven walking");
     const float startX = context.actors.at("karel").x;
     manager.update(1.0f);
@@ -320,15 +354,31 @@ void TestIntroHandoff(bool skipLines)
     context.walkHeld = true;
     context.destinationReached = false;
     advanceTo("06_time_jump", "wait_for_player");
+    const auto exit = manager.nextPlayerDestination();
+    Require(exit && exit->marker == "forest_exit" && exit->radius == 28, "guide uses the forest exit trigger");
     Require(!manager.skipCurrentLine(), "space cannot bypass a map destination");
     manager.update(1.0f);
     const auto spawn = context.mapMarkers.at("forest_morning_spawn");
     Require(context.actors.at("player").x == spawn.x && context.control && !context.dateShown &&
         !context.flags.contains("intro_completed"), "player wakes at the forest marker and controls the exit before the date reveal");
     context.destinationReached = true;
+    advance();
+    Require(!context.control && !manager.nextPlayerDestination(), "encounter clears the forest guide");
+    advanceTo("07_matej_walk", "parallel");
+    const auto bend = manager.nextPlayerDestination();
+    Require(context.control && bend && bend->marker == "matej_path_bend" && bend->radius == 45,
+        "guide points to the bend as Matej starts walking");
+    context.destinationReached = false;
+    advanceTo("07_matej_walk", "wait_for_player");
+    context.destinationReached = true;
+    advance();
+    const auto shelter = manager.nextPlayerDestination();
+    Require(shelter && shelter->marker == "shelter_handoff" && shelter->radius == 32,
+        "guide switches to the player's handoff marker after the bend");
     for (int frame = 0; frame < 9500 && manager.isRunning(); ++frame)
         advance();
     Require(manager.status().completed && !manager.isRunning(), "intro finishes within its expected duration");
+    Require(!manager.nextPlayerDestination(), "finished intro has no guide");
     Require(context.flags.contains("intro_completed") && context.completedAfterTitle, "date title precedes the completion flag");
     Require(context.map == "blatce.rvm" && context.modes.back() == "2d", "intro enters the campaign map");
     Require(context.control && context.text.empty() && std::abs(context.fade) < 0.001f, "intro hands over controls with a clear screen");
@@ -723,6 +773,7 @@ int main(int argc, char** argv)
     TestPreviewSnapshotAndControls();
     TestSequenceTextStyles();
     TestSkipCurrentLine();
+    TestDirectionArrow();
     TestIntroHandoff(false);
     TestIntroHandoff(true);
     TestTimelineEditing();

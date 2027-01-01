@@ -26,6 +26,11 @@ namespace sequence
             return data.at(key).get<std::string>();
         }
 
+        PlayerDestination ReadPlayerDestination(const nlohmann::json& data)
+        {
+            return {DataString(data, "marker"), std::max(1.0f, data.value("radius", 24.0f))};
+        }
+
         static int DataInt(const nlohmann::json& data, const char* key, int fallback)
         {
             if (!data.contains(key) || !data.at(key).is_number_integer())
@@ -268,6 +273,26 @@ namespace sequence
         m_paused = false;
         m_completed = true;
         return true;
+    }
+
+    std::optional<PlayerDestination> SequenceRuntime::nextPlayerDestination() const
+    {
+        if (!m_running || !m_node)
+            return std::nullopt;
+
+        // The player can walk alongside an NPC while dialogue and motion precede the wait.
+        for (size_t i = m_currentAction; i < m_node->actions.size(); ++i)
+        {
+            const auto& action = m_node->actions[i];
+            const auto& type = action.type;
+            if (type == "wait_for_player")
+                return ReadPlayerDestination(action.data);
+            if (type == "disable_player_control" || type == "load_map" || type == "load_scene" ||
+                type == "change_renderer_mode" || type == "teleport_player" || type == "goto" ||
+                type == "require_flag" || type == "end_sequence")
+                break;
+        }
+        return std::nullopt;
     }
 
     const Status SequenceRuntime::status() const
@@ -625,8 +650,11 @@ namespace sequence
             return updateParallel(runtime, dt);
 
         if (type == "wait_for_player")
-            return m_context->sequenceHasReached(DataString(data, "marker"), std::max(1.0f, data.value("radius", 24.0f)))
+        {
+            const auto destination = ReadPlayerDestination(data);
+            return m_context->sequenceHasReached(destination.marker, destination.radius)
                 ? ActionResult::Complete : ActionResult::Running;
+        }
 
         if (type == "move_actor" && data.value("player_driven", false))
         {

@@ -50,19 +50,17 @@ static std::string fileNameOnlyLower(const std::string& path)
 
 static std::string normalizeObjectImageRef(const std::string& image)
 {
-    const std::string trimmed = trimCopy(image);
-    if (trimmed.empty())
-        return {};
+    std::string ref = trimCopy(image);
+    std::replace(ref.begin(), ref.end(), '\\', '/');
 
-    fs::path p(trimmed);
+    // Legacy tools exported absolute atlas paths, including Windows paths on Linux.
+    // Relative paths are part of the catalog and may point outside assets/Objects.
+    const bool drivePath = ref.size() >= 3 && std::isalpha(static_cast<unsigned char>(ref[0])) &&
+        ref[1] == ':' && ref[2] == '/';
+    if (drivePath || ref.starts_with('/'))
+        return fs::path(ref).filename().string();
 
-    // Old Python tooling sometimes wrote absolute paths such as
-    // D:/Dev/Pajthon/Objects/Decoration.png. Runtime/editor should keep only
-    // the atlas filename, because atlases live in assets/Objects.
-    if (p.is_absolute() || trimmed.find('/') != std::string::npos || trimmed.find('\\') != std::string::npos)
-        return p.filename().string();
-
-    return trimmed;
+    return ref;
 }
 
 static std::string sourceStemLower(const std::string& sourceFile)
@@ -381,7 +379,7 @@ static json saveObjectJson(const gameobj::ObjectDef& o, const std::string& defau
     if (!o.collisionRects.empty())
         j["collision_rects"] = saveRectFArray(o.collisionRects);
 
-    if (!o.fadeRects.empty())
+    if (!o.autoFade || !o.fadeRects.empty())
         j["fade_rects"] = saveRectFArray(o.fadeRects);
 
     if (!o.walkableRects.empty())
@@ -595,38 +593,26 @@ std::string ObjectEditor::resolveImagePath(const std::string& image) const
     if (image.empty())
         return {};
 
-    fs::path p(image);
+    const fs::path assets = pathutils::AssetsDir();
+    const fs::path objectPath = assets / "Objects" / image;
+    if (fs::exists(objectPath))
+        return objectPath.string();
 
-    if (p.is_absolute() && fs::exists(p))
-        return p.string();
+    const fs::path foragePath = assets / "Foraging" / image;
+    if (fs::exists(foragePath))
+        return foragePath.string();
 
-    fs::path direct = pathutils::ProjectRoot() / "assets" / "Objects" / p.filename();
-    if (fs::exists(direct))
-        return direct.string();
-
-    fs::path relative = pathutils::ProjectRoot() / "assets" / "Objects" / p;
-    if (fs::exists(relative))
-        return relative.string();
-
-    fs::path forageDirect = pathutils::ProjectRoot() / "assets" / "Foraging" / p.filename();
-    if (fs::exists(forageDirect))
-        return forageDirect.string();
-
-    fs::path forageRelative = pathutils::ProjectRoot() / "assets" / "Foraging" / p;
-    if (fs::exists(forageRelative))
-        return forageRelative.string();
-
-    return direct.string();
+    return objectPath.string();
 }
 
 SDL_Texture* ObjectEditor::textureForImage(const std::string& image)
 {
-    const std::string key = fileNameOnlyLower(image);
+    const std::string key = normalizeObjectImageRef(image);
     auto it = m_textures.find(key);
     if (it != m_textures.end())
         return it->second;
 
-    const std::string path = resolveImagePath(image);
+    const std::string path = resolveImagePath(key);
     SDL_Texture* tex = IMG_LoadTexture(m_renderer, path.c_str());
 
     if (!tex)
@@ -790,6 +776,7 @@ bool ObjectEditor::loadCatalog()
 
             o.collisionRects = parseRectFArray(jo, "collision_rects");
             o.fadeRects = parseRectFArray(jo, "fade_rects");
+            o.autoFade = !jo.contains("fade_rects");
             o.walkableRects = parseRectFArray(jo, "walkable_rects");
 
             o.scale = 1.0f;
@@ -867,6 +854,8 @@ void ObjectEditor::loadSelectedToBuffers()
     m_colH = o.collider.h;
 
     m_scale = o.scale;
+    m_selectedZoneRectIndex = -1;
+    m_draggingZoneRect = false;
 }
 
 void ObjectEditor::applyBuffersToSelected()
@@ -1265,10 +1254,17 @@ void ObjectEditor::renderSpriteZonesEditor(gameobj::ObjectDef& def)
     std::vector<gameobj::RectF>& rects = zoneLayerRects(def, m_zoneEditLayer);
 
     ImGui::TextWrapped(
-        "Left drag over sprite = create/replace rectangle in %s. "
-        "collision_rects block movement, walkable_rects create pass-through holes/courtyards, fade_rects trigger semi-transparent overlay when player walks through the area.",
+        "Left drag to draw or replace a rectangle in %s. Right click to select. "
+        "Red blocks movement, cyan allows walking over water or through this object, "
+        "yellow draws a translucent overlay when the player is behind it.",
         zoneLayerJsonName(m_zoneEditLayer));
 
+    if (m_zoneEditLayer == 2 && rects.empty())
+        ImGui::Checkbox("Automatic fade when empty", &def.autoFade);
+
+    if (ImGui::Button("New rect"))
+        m_selectedZoneRectIndex = -1;
+    ImGui::SameLine();
     if (ImGui::Button("Add full sprite rect"))
     {
         rects.push_back(gameobj::RectF{ 0.0f, 0.0f, 1.0f, 1.0f });
@@ -1299,6 +1295,9 @@ void ObjectEditor::renderSpriteZonesEditor(gameobj::ObjectDef& def)
         m_lastStatus = std::string("Cleared ") + zoneLayerJsonName(m_zoneEditLayer);
     }
 
+    if (m_zoneEditLayer == 0 && rects.empty() && (m_solidBuf || m_colliderEnabled))
+        ImGui::TextWrapped("Empty layer still blocks movement. Disable Solid and Collider enabled for free passage.");
+
     if (ImGui::BeginChild("ZoneRectList", ImVec2(0.0f, 116.0f), true))
     {
         for (int i = 0; i < (int)rects.size(); ++i)
@@ -1318,6 +1317,15 @@ void ObjectEditor::renderSpriteZonesEditor(gameobj::ObjectDef& def)
 
     const ImVec2 uv0((float)m_srcX / (float)texW, (float)m_srcY / (float)texH);
     const ImVec2 uv1((float)(m_srcX + m_srcW) / (float)texW, (float)(m_srcY + m_srcH) / (float)texH);
+
+    if (m_selectedZoneRectIndex >= 0 && m_selectedZoneRectIndex < (int)rects.size())
+    {
+        auto& selected = rects[m_selectedZoneRectIndex];
+        const SDL_Rect px = spriteRectFromNormalized(selected, m_srcW, m_srcH);
+        int values[] = {px.x, px.y, px.w, px.h};
+        if (ImGui::DragInt4("X, Y, W, H (px)", values))
+            selected = normalizedFromSpriteRect({values[0], values[1], values[2], values[3]}, m_srcW, m_srcH);
+    }
 
     const float fitScale = std::min(700.0f / (float)m_srcW, 430.0f / (float)m_srcH);
     const float scale = std::clamp(fitScale * m_spritePreviewZoom, 0.10f, 14.0f);
@@ -1351,7 +1359,9 @@ void ObjectEditor::renderSpriteZonesEditor(gameobj::ObjectDef& def)
             const bool selected = selectableLayer && i == m_selectedZoneRectIndex;
 
             dl->AddRect(a, b, color, 0.0f, 0, selected ? 4.0f : 2.0f);
-            dl->AddRectFilled(a, ImVec2(std::min(b.x, a.x + 170.0f), a.y + 18.0f), IM_COL32(0, 0, 0, 150));
+            if (!selected && (!selectableLayer || b.x - a.x < 65 || b.y - a.y < 20))
+                continue;
+            dl->AddRectFilled(a, ImVec2(a.x + 65.0f, a.y + 18.0f), IM_COL32(0, 0, 0, 150));
 
             char text[64];
             std::snprintf(text, sizeof(text), "%s %d", label, i + 1);
@@ -1367,6 +1377,21 @@ void ObjectEditor::renderSpriteZonesEditor(gameobj::ObjectDef& def)
     const ImVec2 pivot = spriteToScreen((float)m_pivotX, (float)m_pivotY);
     dl->AddLine(ImVec2(pivot.x - 7.0f, pivot.y), ImVec2(pivot.x + 7.0f, pivot.y), IM_COL32(80, 170, 255, 255), 2.0f);
     dl->AddLine(ImVec2(pivot.x, pivot.y - 7.0f), ImVec2(pivot.x, pivot.y + 7.0f), IM_COL32(80, 170, 255, 255), 2.0f);
+
+    if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+    {
+        const auto p = screenToSprite(ImGui::GetIO().MousePos);
+        m_selectedZoneRectIndex = -1;
+        for (int i = (int)rects.size() - 1; i >= 0; --i)
+        {
+            const auto r = spriteRectFromNormalized(rects[i], m_srcW, m_srcH);
+            if (p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h)
+            {
+                m_selectedZoneRectIndex = i;
+                break;
+            }
+        }
+    }
 
     if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
     {
@@ -1606,7 +1631,8 @@ void ObjectEditor::renderObjectDetails()
     if (ImGui::Button("Save source"))
     {
         applyBuffersToSelected();
-        saveSourceFile(entry.sourceFile);
+        if (saveSourceFile(entry.sourceFile))
+            m_lastStatus = "Saved " + entry.sourceFile;
     }
 
     ImGui::SameLine();
@@ -1625,6 +1651,7 @@ void ObjectEditor::renderObjectDetails()
         loadSelectedToBuffers();
 
         m_lastStatus = "Object duplicated with unique ID.";
+        return; // Insertion may have invalidated entry.
     }
 
     ImGui::Separator();

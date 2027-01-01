@@ -1,7 +1,9 @@
 #include "ObjectCatalog.h"
+#include "../PathUtils.h"
 
 #include <fstream>
 #include <sstream>
+#include <span>
 
 #include <nlohmann/json.hpp>
 
@@ -236,7 +238,7 @@ namespace gameobj
     }
 
     static std::vector<SDL_Rect> GetWorldRectsFromNormalized(
-        const std::vector<RectF>& rects,
+        std::span<const RectF> rects,
         const ObjectDef& def,
         int wx,
         int wy,
@@ -255,8 +257,9 @@ namespace gameobj
             SDL_Rect r{};
             r.x = (int)std::lround(worldLeft + rc.x * srcW);
             r.y = (int)std::lround(worldTop + rc.y * srcH);
-            r.w = (int)std::lround(rc.w * srcW);
-            r.h = (int)std::lround(rc.h * srcH);
+            // Round shared edges consistently so scaling cannot open gaps between strips.
+            r.w = (int)std::lround(worldLeft + (rc.x + rc.w) * srcW) - r.x;
+            r.h = (int)std::lround(worldTop + (rc.y + rc.h) * srcH) - r.y;
 
             if (r.w > 0 && r.h > 0)
                 out.push_back(r);
@@ -271,12 +274,10 @@ namespace gameobj
     int wy,
     float scale)
     {
-        if (!def.collisionRects.empty())
-            return GetWorldRectsFromNormalized(def.collisionRects, def, wx, wy, scale);
-
         std::vector<SDL_Rect> out;
-
-        if (def.collider.enabled && def.collider.w > 0 && def.collider.h > 0)
+        if (!def.collisionRects.empty())
+            out = GetWorldRectsFromNormalized(def.collisionRects, def, wx, wy, scale);
+        else if (def.collider.enabled && def.collider.w > 0 && def.collider.h > 0)
         {
             SDL_Rect r{};
 
@@ -292,7 +293,40 @@ namespace gameobj
                 out.push_back(r);
         }
 
+        // Use the same edge rounding as walkable zones, even at fractional scales.
+        if (out.empty() && def.solid)
+        {
+            constexpr RectF fullSprite[] = {{0, 0, 1, 1}};
+            return GetWorldRectsFromNormalized(fullSprite, def, wx, wy, scale);
+        }
+
         return out;
+    }
+
+    bool CoveredByWalkableRects(const SDL_Rect& target, const std::vector<SDL_Rect>& covers)
+    {
+        // Sweep only the small overlap of the player's feet and a blocking rect.
+        // At each height, chain adjacent spans until they cover the entire width.
+        for (int y = target.y; y < target.y + target.h; )
+        {
+            int nextY = target.y + target.h;
+            for (int x = target.x; x < target.x + target.w; )
+            {
+                int right = x;
+                for (const auto& c : covers)
+                {
+                    if (c.y <= y && y < c.y + c.h && c.x <= x && c.x + c.w > right)
+                    {
+                        right = c.x + c.w;
+                        nextY = std::min(nextY, c.y + c.h);
+                    }
+                }
+                if (right == x) return false;
+                x = right;
+            }
+            y = nextY;
+        }
+        return true;
     }
 
     std::vector<SDL_Rect> GetWorldWalkableRects(
@@ -348,6 +382,26 @@ namespace gameobj
             if (!m_objects[i].id.empty())
                 m_byId[m_objects[i].id] = i;
         }
+    }
+
+    bool ObjectCatalog::LoadWorldObjects(std::string* outError)
+    {
+        const auto dir = pathutils::AssetsDir() / "Objects";
+        if (!LoadFromFile((dir / "TreeAndStoneSprites.json").string(), outError))
+            return false;
+
+        for (const char* file : {
+            "TechObjects.json", "CastleObjects.json", "Houses.json", "Decoration.json",
+            "BlatceBridges.json", "BlatceFences_V2.json", "BlatceBuildings.json",
+            "BlatceProps.json", "BlatceRuins.json", "Piskovec_V3.json"})
+        {
+            if (!AppendFromFile((dir / file).string(), outError))
+            {
+                if (outError) *outError = std::string(file) + " - " + *outError;
+                return false;
+            }
+        }
+        return true;
     }
 
     bool ObjectCatalog::LoadFromFile(const std::string& path, std::string* outError)
@@ -427,6 +481,7 @@ namespace gameobj
 
                 o.collisionRects = ParseRectFArray(it, "collision_rects");
                 o.fadeRects = ParseRectFArray(it, "fade_rects");
+                o.autoFade = !it.contains("fade_rects");
                 o.walkableRects = ParseRectFArray(it, "walkable_rects");
 
                 o.scale = 1.0f;
@@ -526,6 +581,7 @@ namespace gameobj
 
                 o.collisionRects = ParseRectFArray(it, "collision_rects");
                 o.fadeRects = ParseRectFArray(it, "fade_rects");
+                o.autoFade = !it.contains("fade_rects");
                 o.walkableRects = ParseRectFArray(it, "walkable_rects");
                 o.sourceFile = path;
 

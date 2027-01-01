@@ -4,6 +4,7 @@
 #include "PathUtils.h"
 #include "Utf8.h"
 #include "game/sequence/SequenceAudio.h"
+#include "ui/DirectionArrow.h"
 #include "ui/SequenceTextOverlay.h"
 
 #include <SDL.h>
@@ -218,6 +219,39 @@ void Campaign::renderSequenceActors()
     }
 }
 
+void Campaign::renderIntroArrow(int screenW, int screenH) const
+{
+    if (!m_newGameIntroActive || !m_sequencePlayerControlEnabled || m_renderMode != GameRenderMode::Campaign2D ||
+        m_consoleOpen || m_npcDialogOpen)
+        return;
+
+    const auto destination = m_sequenceManager.nextPlayerDestination();
+    sequence::Vec2 target;
+    if (!destination || !resolveMarker(destination->marker, target))
+        return;
+
+    renderDirectionArrow(target.x, target.y, destination->radius, screenW, screenH);
+}
+
+void Campaign::renderDirectionArrow(float x, float y, float radius, int screenW, int screenH) const
+{
+    if (!m_hudDirectionArrow.texture || m_hudDirectionArrow.frames.empty())
+        return;
+
+    // Karel's world position is at his feet. Center the arrow around his torso.
+    constexpr float torsoHeight = 33.0f;
+    const SDL_FPoint center{m_player.x - m_camX, m_player.y - m_camY - torsoHeight};
+    const auto arrow = sequenceui::PlaceDirectionArrow(center, x - m_player.x, y - m_player.y,
+        radius, screenW, screenH);
+    if (!arrow)
+        return;
+
+    constexpr Uint64 fps = 12;
+    const auto frame = SDL_GetTicks() * fps / 1000 % m_hudDirectionArrow.frames.size();
+    SDL_RenderCopyEx(m_renderer, m_hudDirectionArrow.texture, &m_hudDirectionArrow.frames[frame],
+        &arrow->bounds, arrow->degrees, nullptr, SDL_FLIP_NONE);
+}
+
 void Campaign::renderSequenceOverlay()
 {
     int screenW = 0, screenH = 0;
@@ -240,6 +274,12 @@ void Campaign::renderSequenceOverlay()
             SDL_RenderDrawLine(m_renderer, x, y, x - 7, y + 12 + i % 9);
         }
     }
+
+    if (m_newGameIntroActive)
+        renderIntroArrow(screenW, screenH);
+    else if (!m_sequencePreviewMode && m_renderMode == GameRenderMode::Campaign2D &&
+             !m_consoleOpen && !m_npcDialogOpen && !m_questJournalOpen)
+        renderQuestMarkers(screenW, screenH);
 
     if (m_sequenceFadeAlpha > 0.001f)
     {

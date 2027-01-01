@@ -29,6 +29,7 @@ namespace sequence
 
         bool isRunning() const { return m_runtime.isRunning(); }
         Status status() const { return m_runtime.status(); }
+        std::optional<PlayerDestination> nextPlayerDestination() const { return m_runtime.nextPlayerDestination(); }
 
         const SequenceDefinition* find(const std::string& sequenceId) const;
         const std::vector<std::string>& ids() const { return m_ids; }

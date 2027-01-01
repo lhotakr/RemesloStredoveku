@@ -43,5 +43,6 @@ int CountVisibleTechObjects(const gameobj::ObjectCatalog& cat, const std::string
 ImVec2 WorldToScreen(float worldX, float worldY, int camX, int camY, float zoom);
 const char* ObjectCategoryLabel(const gameobj::ObjectDef& o);
 
+void DrawObjectZones(SDL_Renderer* renderer, const gameobj::ObjectDef& def, int sx, int sy, float scale);
 SDL_Texture* loadTextureFile(SDL_Renderer* renderer, const std::string& path);
 uint32_t hash2d(int x, int y, uint32_t seed = 1337u);

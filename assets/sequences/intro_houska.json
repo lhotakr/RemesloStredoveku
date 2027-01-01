@@ -1027,6 +1027,7 @@
                     "wind": 5
                 },
                 {
+                    "blocking": true,
                     "duration": 1.399999976158142,
                     "type": "fade_in"
                 },
@@ -1129,7 +1130,7 @@
                     "blocking": true,
                     "kind": "npc",
                     "marker": "matej_encounter",
-                    "ref": "Sedlak01",
+                    "ref": "MatejZLipy",
                     "type": "spawn_actor"
                 },
                 {
@@ -1140,7 +1141,7 @@
                 },
                 {
                     "blocking": true,
-                    "text": "Rozhlédni se a vydej se lesem na východ.",
+                    "text": "Rozhlédni se a vydej se cestou na východ",
                     "type": "show_text"
                 },
                 {
@@ -1212,6 +1213,7 @@
                     "type": "wait"
                 },
                 {
+                    "blocking": true,
                     "type": "hide_text"
                 },
                 {
@@ -1579,6 +1581,7 @@
                     "type": "wait"
                 },
                 {
+                    "blocking": true,
                     "type": "hide_text"
                 },
                 {
@@ -1650,7 +1653,7 @@
                 },
                 {
                     "blocking": true,
-                    "text": "Po pěšině pokračuj za Matějem na severovýchod.",
+                    "text": "Pokračuj za Matějem k ohybu stezky.",
                     "type": "show_text"
                 },
                 {
@@ -1737,11 +1740,13 @@
                     "type": "show_text"
                 },
                 {
+                    "blocking": true,
                     "marker": "shelter_handoff",
                     "radius": 32,
                     "type": "wait_for_player"
                 },
                 {
+                    "blocking": true,
                     "type": "disable_player_control"
                 },
                 {
